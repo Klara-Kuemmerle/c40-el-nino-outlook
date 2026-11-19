@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+*.ipynb
+.cdsapirc
+data/raw/
+data/stations/
+*.nc
+*.grib
+*.parquet
