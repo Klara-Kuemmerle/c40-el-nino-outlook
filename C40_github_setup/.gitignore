@@ -1,0 +1,13 @@
+# Mac clutter
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+# Notebooks can hold API keys (the CDS key is in ENSO_NowC40_sections_29-34.ipynb) - never commit them
+*.ipynb
+.cdsapirc
+# Large raw downloads (ERA5, station archives) - too big for GitHub, keep them in Dropbox only
+data/raw/
+data/stations/
+*.nc
+*.grib
+*.parquet
