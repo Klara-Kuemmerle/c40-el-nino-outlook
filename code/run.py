@@ -10,6 +10,7 @@ Steps, each a script in code/ that can also be run on its own:
     04_build_facts.py      tables -> city_facts.json + facts_meta.json (labels, outlook)
     05_write_paragraphs.py facts -> docs/city_paragraphs.md + city_paragraphs.json
     09_station_compare.py  station records (00_fetch_stations.py) -> station_results.csv: same model, agreement with ERA5
+    09b_final_facts.py     city_facts + station_results -> city_facts_final.json (what 05b and 06 read)
     05b_write_descriptions.py facts -> docs/city_descriptions.md + city_descriptions.json (the text the site shows)
     06_export_site.py      everything -> site/data/
     07_build_workbook.py   tables + facts_meta -> C40_ENSO_outlook.xlsx (derived columns as live formulas)
@@ -118,6 +119,7 @@ def main() -> None:
     run("05_write_paragraphs.py", "--facts", ROOT / "data/processed/city_facts.json", "--rules", args.rules,
         "--out", ROOT / "docs/city_paragraphs.md", "--json-out", ROOT / "data/processed/city_paragraphs.json")
     run("09_station_compare.py")        # skipped automatically if data/stations/station_daily.parquet is absent
+    run("09b_final_facts.py")           # station rainfall, physical limits, one outlook wording -> city_facts_final.json
     run("05b_write_descriptions.py")
     run("06_export_site.py", "--exported", args.exported, "--paragraph-source", "docs/city_paragraphs.md")
     run("07_build_workbook.py")

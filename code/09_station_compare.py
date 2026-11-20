@@ -12,15 +12,15 @@ For each city, season and variable with at least MIN_SEASONS station seasons:
     humidity; a season counts when >= 80% of its days have data;
   * the site's model y = a + b*RONI + c*(year - mean year) fitted to the station seasons, and to ERA5
     restricted to the same seasons, so the two are compared like for like;
-  * the station's own 2027 outlook (same method as 04_build_facts) when it has >= 20 seasons in 1991-2020;
+  * the station's own 2027 outlook (same method as 04_build_facts) when it has >= 15 seasons in 1991-2020;
   * agreement on the El Niño effect and on the trend:
         agree           same sign, both p < 0.10
         same direction  same sign, one p < 0.10
         disagree        opposite signs, at least one p < 0.10
         no signal       neither p < 0.10
   * how closely the two track each other year to year (correlation of detrended seasonal values) and
-    the ratio of the station's 1991-2020 normal to ERA5's (flags grid points that do not represent the
-    city's climate, e.g. rainfall in mountains or deserts).
+    the ratio of the station's mean to ERA5's over the same seasons, from >= 10 seasons (flags grid points
+    that do not represent the city's climate, e.g. rainfall in mountains or deserts).
 
 Writes data/processed/station_results.csv (one row per city, season, variable).
 """
@@ -41,7 +41,8 @@ SEASON_MONTHS = {"DJF": [12, 1, 2], "MAM": [3, 4, 5]}
 SEASON_DAYS = {"DJF": 90, "MAM": 92}
 MIN_DAY_SHARE = 0.80
 MIN_SEASONS = 25
-MIN_BASELINE = 20
+MIN_BASELINE = 15        # 1991-2020 seasons needed for the station's own outlook (thirds)
+MIN_CLIM = 10            # seasons needed to compare the station's normal amount with ERA5's
 BASELINE = (1991, 2020)
 WET_MM = 1.0
 VARS = {"temperature": "tmean", "precipitation": "precip", "wet_day_share": "precip", "rel_humidity": "rh"}
@@ -88,7 +89,11 @@ def fit(years, x, y, forecast_year):
     p = 2 * stats.t.sf(np.abs(beta / se), dof)
     g = np.array([1.0, 0.0, forecast_year - tbar])
     base = y[(years >= BASELINE[0]) & (years <= BASELINE[1])]
-    out = dict(n=n, first=int(years.min()), last=int(years.max()), b=beta[1], b_se=se[1], b_p=p[1],
+    # partial R^2 of RONI given the trend
+    Xr = np.column_stack([np.ones(n), years - tbar])
+    rr = y - Xr @ np.linalg.lstsq(Xr, y, rcond=None)[0]
+    pr2 = max(0.0, 1 - (resid @ resid) / (rr @ rr)) if rr @ rr > 0 else 0.0
+    out = dict(n=n, first=int(years.min()), last=int(years.max()), b=beta[1], b_se=se[1], b_p=p[1], partial_r2=pr2, tbar=tbar,
                trend=10 * beta[2], trend_p=p[2], sd_resid=math.sqrt(s2),
                a_fc=g @ beta, var_a=g @ cov @ g, cov_ab=g @ cov[:, 1], var_b=cov[1, 1],
                n_base=len(base), normal=base.mean() if len(base) else np.nan)
@@ -143,6 +148,13 @@ def main() -> None:
             if pk is not None and isinstance(pk.get("station_id"), str) and pk["station_id"]:
                 r.update(station_id=pk["station_id"], station_name=pk.get("name", ""), station_km=pk.get("km"),
                          station_elevation_m=pk.get("elevation_m"), station_source=pk.get("source"))
+            # normal amount compared over the seasons both have (from MIN_CLIM seasons, even if too few to fit)
+            if not s.empty and var in s:
+                common = [y for y in s.index[s[var].notna()] if y in e.index and pd.notna(e.loc[y, var])]
+                if len(common) >= MIN_CLIM:
+                    sm, em = float(s.loc[common, var].mean()), float(e.loc[common, var].mean())
+                    r.update(clim_seasons=len(common), station_mean_common=sm, era5_mean_common=em,
+                             normal_ratio=(sm / em if em else np.nan))
             if s.empty or var not in s or s[var].notna().sum() < MIN_SEASONS:
                 r["status"] = "no usable station record" if pk is None or not r.get("station_id") else \
                               f"fewer than {MIN_SEASONS} complete seasons"
@@ -151,7 +163,7 @@ def main() -> None:
                 continue
             yrs = s.index.to_numpy(float)
             fs = fit(yrs, s["roni_lead"].to_numpy(float), s[var].to_numpy(float), a.forecast_year)
-            common = [y for y in s.index[s[var].notna()] if y in e.index]
+            common = [y for y in s.index[s[var].notna()] if y in e.index and pd.notna(e.loc[y, var])]
             fe = fit(np.array(common, float), e.loc[common, "roni_lead"].to_numpy(float),
                      e.loc[common, var].to_numpy(float), a.forecast_year)
             if fs is None or fe is None:
@@ -166,7 +178,8 @@ def main() -> None:
             L = lin.loc[(city, season, var)]
             r.update(status="ok", station_seasons=fs["n"], first_year=fs["first"], last_year=fs["last"],
                      station_normal=fs["normal"], era5_normal_same_years=fe["normal"], era5_normal=L["normal_1991_2020"],
-                     normal_ratio=(fs["normal"] / fe["normal"] if fe["normal"] and np.isfinite(fs["normal"]) else np.nan),
+                     station_n_base=fs["n_base"], station_enso_se=fs["b_se"], station_sd_resid=fs["sd_resid"],
+                     station_partial_r2=fs["partial_r2"], station_tbar=fs["tbar"], station_level_fy=fs["a_fc"],
                      station_enso_effect=fs["b"], station_enso_p=fs["b_p"],
                      era5_enso_effect_same_years=fe["b"], era5_enso_p_same_years=fe["b_p"],
                      era5_enso_effect=L["enso_effect"], era5_enso_p=L["enso_p"],
@@ -185,7 +198,8 @@ def main() -> None:
                 pb = float(stats.norm.cdf((fs["t_lo"] - mean) / fsd))
                 pa = float(stats.norm.sf((fs["t_hi"] - mean) / fsd))
                 r.update(station_p_below=pb, station_p_near=1 - pb - pa, station_p_above=pa,
-                         station_expected_anomaly=mean - fs["normal"])
+                         station_expected_anomaly=mean - fs["normal"], station_forecast_mean=mean,
+                         station_forecast_sd=fsd, station_tercile_low=fs["t_lo"], station_tercile_high=fs["t_hi"])
             rows.append(r)
     out = pd.DataFrame(rows)
     out.to_csv(a.out, index=False)

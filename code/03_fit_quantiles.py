@@ -58,7 +58,8 @@ _DAILY: pd.DataFrame | None = None
 
 def _load(path: str) -> None:
     global _DAILY
-    _DAILY = pd.read_parquet(path)
+    import exclusions
+    _DAILY = exclusions.apply_daily(pd.read_parquet(path))
 
 
 def _fit(y: np.ndarray, X: np.ndarray, q: float) -> tuple[np.ndarray, bool]:

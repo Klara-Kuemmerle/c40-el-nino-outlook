@@ -1,0 +1,12 @@
+[
+ {
+  "city": "Bangkok",
+  "season": "DJF",
+  "year": 1953,
+  "variables": [
+   "precipitation",
+   "wet_day_share"
+  ],
+  "reason": "ERA5 gives 839 mm, about 20 times a typical season (42 mm), while the nearest weather station (Don Muang) recorded 53 mm."
+ }
+]

@@ -12,6 +12,8 @@ import argparse
 from pathlib import Path
 import pandas as pd
 
+import exclusions
+
 ROOT = Path(__file__).resolve().parents[1]
 WET_MM = 1.0
 MIN_DAY_SHARE = 0.97
@@ -38,6 +40,7 @@ def main() -> None:
     if (~keep).any():
         print("dropping incomplete seasons:", out.loc[~keep, ["city", "season", "year", "n_days"]].to_dict("records"))
     out = out[keep]
+    out = exclusions.apply_seasonal(out)   # clearly wrong ERA5 seasons (code/excluded_seasons.json)
     cities = pd.read_csv(args.cities)
     out = out.merge(cities[["city", "region", "lat", "lon"]], on="city", how="left")
     out = out.sort_values(["region", "city", "season", "year"], kind="stable") if False else out

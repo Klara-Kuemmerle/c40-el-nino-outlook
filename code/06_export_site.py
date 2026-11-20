@@ -62,7 +62,7 @@ def yearly_percentiles(daily: pd.DataFrame, years: list[int], var: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--facts", default=ROOT / "data/processed/city_facts.json")
+    ap.add_argument("--facts", default=ROOT / "data/processed/city_facts_final.json")
     ap.add_argument("--facts-meta", default=ROOT / "data/processed/facts_meta.json")
     ap.add_argument("--paragraphs", default=ROOT / "data/processed/city_paragraphs.json")
     ap.add_argument("--descriptions", default=ROOT / "data/processed/city_descriptions.json")
@@ -87,7 +87,11 @@ def main() -> None:
     stn_vals = pd.read_csv(Path(args.stations).with_name("station_seasonal.csv")) \
         if stn is not None and Path(args.stations).with_name("station_seasonal.csv").exists() else None
     seasonal = pd.read_csv(args.seasonal)
-    daily = pd.read_parquet(args.daily)
+    import sys
+    sys.path.insert(0, str(ROOT / "code"))
+    import exclusions
+    daily = exclusions.apply_daily(pd.read_parquet(args.daily))
+    excl = exclusions.load()
     lin = pd.read_csv(args.linear).set_index(["city", "season", "variable"])
     qt = pd.read_csv(args.quantiles)
     qt["quantile"] = qt["quantile"].astype(str)
@@ -119,15 +123,26 @@ def main() -> None:
             x = dict(rec["variables"][var])
             lr = lin.loc[(city, season, var)]
             v = {k: rnd(val) for k, val in x.items()}
-            v["values"] = [round(float(val), 3) for val in panel[var]]
+            v["values"] = [None if pd.isna(val) else round(float(val), 3) for val in panel[var]]
             v["forecast_mean"] = rnd(x["normal_1991_2020"] + x["expected_anomaly_2027"])
             v["forecast_sd"] = rnd(x.get("forecast_sd"))
             v["fit"] = rnd({"a2027": lr["a2027"], "b": x.get("enso_effect_shrunk_per_degC", x["enso_effect_per_degC"]),
                             "c": lr["trend_per_decade"] / 10, "tercile_low": lr["tercile_low"], "tercile_high": lr["tercile_high"]})
-            if var in QVARS:
+            ex = [e for e in excl if e["city"] == city and e["season"] == season and var in e["variables"]]
+            if ex:
+                v["excluded"] = [{"year": e["year"], "reason": e["reason"]} for e in ex]
+            station_led = x.get("source") == "station"
+            if station_led:
+                # The station drives this outlook: its seasons are the main series and its fit draws the
+                # lines; ERA5 stays on the chart as a reference line.
+                sv = stn_vals[(stn_vals["city"] == city) & (stn_vals["season"] == season)].set_index("year")[var]
+                v["era5_values"] = v["values"]
+                v["values"] = [None if (y not in sv.index or pd.isna(sv.get(y))) else round(float(sv.get(y)), 3) for y in years]
+                v["fit"] = rnd(x["fit"])
+            if var in QVARS and not station_led:
                 v["yearly"] = yearly_percentiles(d, years, var)
                 v["quantile_fit"] = None  # null for rain seasons too dry to fit (9 cells)
-            if var in QVARS and "percentiles" in x:
+            if var in QVARS and x.get("percentiles") and not station_led:
                 qf = {}
                 for key, qq in [("p05", "0.05"), ("p50", "0.5"), ("p95", "0.95")]:
                     r = qt.loc[(city, season, var, qq)]
@@ -146,7 +161,8 @@ def main() -> None:
         def brief(x):
             return {"confidence": x["confidence"], "survives_fdr": x["survives_fdr"], "effect": round(x["effect_this_season"], 3),
                     "size": x["size"], "ratio": round(x["effect_ratio"], 3),
-                    "p_above": round(x["p_above"], 3), "p_below": round(x["p_below"], 3)}
+                    "p_above": round(x["p_above"], 3), "p_below": round(x["p_below"], 3),
+                    "lean": x.get("lean"), "source": x.get("source", "ERA5")}
         s["_index"] = {**brief(rec["variables"]["temperature"]), "has_paragraph": bool(s["paragraph"] or s["description"]),
                        "variables": {var: brief(x) for var, x in rec["variables"].items()}}
         c["seasons"][season] = s
@@ -170,6 +186,9 @@ def main() -> None:
         "roni_record_max": fmeta.get("roni_record_max"), "rules": fmeta.get("rules", "legacy"),
         "quantile_bootstrap_reps": fmeta.get("quantile_bootstrap_reps"), "quantile_capped_share": fmeta.get("quantile_capped_share"),
         "paragraph_source": args.paragraph_source, "exported": args.exported,
+        # ERA5 rainfall amounts that differ most from local records (09b), and seasons removed as clearly wrong
+        "rain_flagged": sorted({rec["city"] for rec in facts if rec["variables"]["precipitation"].get("rain_flag")}),
+        "excluded": excl,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     print(f"{len(by_city)} city files, cities.json and meta.json -> {out_dir}")

@@ -31,6 +31,7 @@ their ranges) and code/paragraph_overrides.json. Writes data/processed/city_desc
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import math
 from pathlib import Path
@@ -38,6 +39,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
+import outlook_words as OW  # noqa: E402
 Z80 = 1.2816
 RULES = {
     "established": ("Strong", "Clear"),   # El Niño effects stated with numbers
@@ -122,9 +125,9 @@ class Ctx:
         r = self.stations.loc[(city, season, var)]
         return r if r.get("status") == "ok" else None
 
-    def enso_range(self, city, season, var, b):
+    def enso_range(self, city, season, var, b, se=None):
         """80% range of this season's El Niño part: x*b with slope and RONI uncertainty."""
-        se = float(self.lin.loc[(city, season, var), "enso_se"])
+        se = float(self.lin.loc[(city, season, var), "enso_se"]) if se is None else float(se)
         sd = math.sqrt((self.x * se) ** 2 + (b * self.sx) ** 2)
         c = self.x * b
         return c - Z80 * sd, c + Z80 * sd
@@ -146,9 +149,9 @@ def weak(v):
 
 
 def top_category(v):
-    p = {"below": v["p_below"], "near": v["p_near"], "above": v["p_above"]}
-    side = max(p, key=p.get)
-    return side, p[side]
+    """The side the outlook leans to (outlook_words.lean, the same rule as the outlook bars); "even" when none."""
+    side, p = OW.lean(v["p_below"], v["p_near"], v["p_above"], v["expected_anomaly_2027"])
+    return (side or "even"), p
 
 
 def outlook_parts(v, trend_ok):
@@ -171,9 +174,9 @@ def backed(v, side, trend_ok):
 def odds_sentence(v, words, trend_ok, why_weak):
     """'There is about a 90% chance of a warmer-than-normal season.' with an honest qualifier."""
     side, p = top_category(v)
-    if p < RULES["even_band"] or side == "near":
-        if side == "near" and p >= RULES["even_band"]:
-            return f"There is about {a_pct(p)} chance of {words['near']}."
+    if side == "near":
+        return f"There is about {a_pct(p)} chance of {words['near']}."
+    if side == "even":
         return f"The chances of {words['below']}, {words['near']} or {words['above']} are close to even."
     cat = words[side]
     chance = a_pct(p) if p > 0.95 else f"about {a_pct(p)}"
@@ -264,12 +267,17 @@ def rainfall(city, season, v, w, ctx):
         return (f"Very little rain falls in {S} in {city}, about {mm(normal)} mm in a normal season, "
                 f"too little for the El Niño effect or the odds to mean much."), False
     out = []
+    station = v.get("source") == "station"
+    since = v["station_years"][0] if station else 1951
     drizzle = w is not None and w["normal_1991_2020"] >= RULES["drizzle_share"]
+    if station:
+        out.append(f"Rainfall figures here come from the {v['station_name']} weather station "
+                   f"({v['station_years'][0]}–{v['station_years'][1]}).")
     s = f"{city} normally gets about {mm(normal)} mm of rain in {S}"
     if w is not None and not drizzle:
         s += f", with rain on about {pct(w['normal_1991_2020'] / 100)}% of days"
     out.append(s + ".")
-    chk = ctx.check.get(f"{city}|{season}|precipitation")
+    chk = None if station else ctx.check.get(f"{city}|{season}|precipitation")
     pc_tr = v.get("trend_pct_of_normal_per_decade")
     trend_ok = v["trend_p"] < RULES["trend_p"] and pc_tr is not None and abs(pc_tr) >= 2
     if chk and chk.get("kind") == "slight_decline":
@@ -282,16 +290,19 @@ def rainfall(city, season, v, w, ctx):
         trend_ok = False
     elif trend_ok:
         r = int(round(abs(pc_tr) / 5) * 5)
-        out.append(f"Rainfall has {'risen' if pc_tr > 0 else 'fallen'} by about {r}% per decade since 1951." if r
-                   else f"Rainfall has {'risen' if pc_tr > 0 else 'fallen'} slightly since 1951.")
+        out.append(f"Rainfall has {'risen' if pc_tr > 0 else 'fallen'} by about {r}% per decade since {since}." if r
+                   else f"Rainfall has {'risen' if pc_tr > 0 else 'fallen'} slightly since {since}.")
     else:
-        out.append("Rainfall shows no clear long-term change since 1951.")
+        out.append(f"Rainfall shows no clear long-term change since {since}.")
 
     b = v["enso_effect_per_degC"]
     drier = b < 0
-    if established(v):
+    if v.get("softened"):
+        out.append(f"In the ERA5 record this season has tended to be {'drier' if drier else 'wetter'} after an El Niño, but the nearest "
+                   "weather station does not show this and strong El Niños have been mixed, so the outlook does not count on it.")
+    elif established(v):
         eff = v["effect_this_season"]
-        lo, hi = ctx.enso_range(city, season, "precipitation", b)
+        lo, hi = ctx.enso_range(city, season, "precipitation", b, v.get("enso_se"))
         s = (f"After an El Niño, the season tends to be {'drier' if drier else 'wetter'}: this year's El Niño is expected to "
              f"{'reduce' if drier else 'raise'} rainfall by about {mm(eff)} mm (80% range: {signed_range(lo, hi, mm, 'mm')})")
         share = abs(eff) / normal if normal > 0 else 0
@@ -299,29 +310,26 @@ def rainfall(city, season, v, w, ctx):
             s += f", about {pct(share)}% of a normal season's total"
         if w is not None and not drizzle and established(w) and (w["enso_effect_per_degC"] < 0) == drier:
             we = w["effect_this_season"]
-            wlo, whi = ctx.enso_range(city, season, "wet_day_share", w["enso_effect_per_degC"])
+            wlo, whi = ctx.enso_range(city, season, "wet_day_share", w["enso_effect_per_degC"], w.get("enso_se"))
             s += (f", and the share of rainy days by about {pts(we)} percentage points "
                   f"(80% range: {signed_range(wlo, whi, pts, 'points')})")
         out.append(s + ".")
     elif w is not None and not drizzle and established(w):
         we = w["effect_this_season"]
-        wlo, whi = ctx.enso_range(city, season, "wet_day_share", w["enso_effect_per_degC"])
+        wlo, whi = ctx.enso_range(city, season, "wet_day_share", w["enso_effect_per_degC"], w.get("enso_se"))
         out.append(f"Rain totals show no reliable link to El Niño, but after an El Niño rain tends to fall on "
                    f"{'fewer' if we < 0 else 'more'} days: about {pts(we)} percentage points "
                    f"(80% range: {signed_range(wlo, whi, pts, 'points')}) this year.")
     elif weak(v):
         out.append(f"El Niño years have tended to be slightly {'drier' if drier else 'wetter'}, but the link is weak in the record.")
-    elif out[-1] == "Rainfall shows no clear long-term change since 1951.":
-        out[-1] = "Rainfall shows no clear long-term change since 1951 and no reliable link to El Niño."
+    elif out[-1] == f"Rainfall shows no clear long-term change since {since}.":
+        out[-1] = f"Rainfall shows no clear long-term change since {since} and no reliable link to El Niño."
     else:
         out.append("Rainfall shows no reliable link to El Niño.")
 
     words = {"below": "a drier-than-normal season", "near": "a near-normal season", "above": "a wetter-than-normal season"}
     why = "an El Niño link too weak to rely on"
     s = odds_sentence(v, words, trend_ok, why)
-    if chk and chk.get("kind") in ("unverified", "slight_decline") and top_category(v)[0] == "below" \
-            and v.get("trend_part_2027", 0) < 0 and "rests on" not in s:
-        s = s[:-1] + ", partly because of the unconfirmed drying trend."
     out.append(s)
     return " ".join(out), trend_ok
 
@@ -372,8 +380,6 @@ def humidity(city, season, v, temp_rising, ctx):
         out[-1] = "Relative humidity shows no clear long-term change since 1951 and no reliable link to El Niño."
     else:
         out.append("Humidity shows no reliable link to El Niño.")
-    if chk and chk.get("kind") in ("none", "uncertain") and not established(v):
-        return " ".join(out), False   # no outlook built on an unconfirmed trend
     words = {"below": "a less humid season than normal", "near": "a near-normal season", "above": "a more humid season than normal"}
     out.append(odds_sentence(v, words, trend_ok, "an El Niño link too weak to rely on"))
     return " ".join(out), trend_ok
@@ -391,7 +397,7 @@ def summary(city, season, V, ctx, ok):
     first, others = None, []
     t = V["temperature"]
     side, p = top_category(t)
-    if side != "near" and p >= 0.66 and backed(t, side, ok["temperature"]):
+    if side in ("above", "below") and p >= 0.66 and backed(t, side, ok["temperature"]):
         total = t["expected_anomaly_2027"]
         lo, hi = total - Z80 * t["forecast_sd"], total + Z80 * t["forecast_sd"]
         word = "very likely" if p > 0.95 else "likely"
@@ -401,11 +407,11 @@ def summary(city, season, V, ctx, ok):
     r = V["precipitation"]
     if not r.get("dry_season"):
         rs, rp = top_category(r)
-        if rs != "near" and rp >= 0.66 and backed(r, rs, ok["precipitation"]):
+        if rs in ("above", "below") and rp >= 0.66 and backed(r, rs, ok["precipitation"]):
             others.append(f"{'drier' if rs == 'below' else 'wetter'} ({chance(rp)} chance of {'below' if rs == 'below' else 'above'}-normal rainfall)")
     h = V["rel_humidity"]
     hs, hp = top_category(h)
-    if hs != "near" and hp >= 0.66 and ok["rel_humidity"] is not None and backed(h, hs, ok["rel_humidity"]):
+    if hs in ("above", "below") and hp >= 0.66 and ok["rel_humidity"] is not None and backed(h, hs, ok["rel_humidity"]):
         others.append(f"{'less' if hs == 'below' else 'more'} humid ({chance(hp)} chance of {'below' if hs == 'below' else 'above'}-normal humidity)")
     joined = " and ".join(others)
     if first and others:
@@ -416,7 +422,14 @@ def summary(city, season, V, ctx, ok):
         s = f"{sf} in {city} is likely to be {joined} than normal." if len(others) == 1 else f"{sf} in {city} is likely to be {joined}."
         s = s.replace(") than normal.", ").").replace(" than normal.", ".")
     else:
-        s = f"The outlook for {sf} in {city} shows no clear lean in temperature, rainfall or humidity."
+        # name only what the outlook bars also show as even, so the summary never contradicts a bar
+        names = [("temperature", t), ("humidity", h)] if r.get("dry_season") else [("temperature", t), ("rainfall", r), ("humidity", h)]
+        even = [n for n, x in names if top_category(x)[0] in ("even", "near")]
+        if not even:
+            s = f"None of the outlooks for {sf} in {city} rests on an established El Niño link or a clear trend."
+        else:
+            lst = even[0] if len(even) == 1 else ", ".join(even[:-1]) + " or " + even[-1]
+            s = f"The outlook for {sf} in {city} shows no clear lean in {lst}."
     out = [s]
     beyond = ctx.record_max is not None and ctx.x > ctx.record_max
     years = ctx.fit_years[1] - ctx.fit_years[0] + 1
@@ -474,7 +487,7 @@ def describe(rec, ctx):
     hchk = ctx.check.get(f"{city}|{season}|rel_humidity")
     ok = {"temperature": ttrend, "precipitation": rtrend,
           "rel_humidity": None if (hchk and hchk.get("kind") in ("none", "uncertain") and not established(V["rel_humidity"])) else htrend}
-    add = lambda text, var: (text + " " + station_note(city, season, var, V[var], ctx)).strip()
+    add = lambda text, var: text.strip()   # station comparisons live in the station strip and Data & Methods
     return {
         "summary": summary(city, season, V, ctx, ok),
         "sections": [
@@ -487,7 +500,7 @@ def describe(rec, ctx):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--facts", default=ROOT / "data/processed/city_facts.json")
+    ap.add_argument("--facts", default=ROOT / "data/processed/city_facts_final.json")
     ap.add_argument("--facts-meta", default=ROOT / "data/processed/facts_meta.json")
     ap.add_argument("--linear", default=ROOT / "data/processed/linear_results.csv")
     ap.add_argument("--quantiles", default=ROOT / "data/processed/quantile_results.csv")
