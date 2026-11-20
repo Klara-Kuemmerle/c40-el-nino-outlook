@@ -148,6 +148,7 @@ i.none { background: var(--muted); border-color: var(--muted); opacity: .4; widt
 .ol-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .ol-top b { font: 600 15px/1.2 var(--f-display); }
 .ol-top span { font: 500 13px/1 var(--f-mono); color: var(--muted); white-space: nowrap; }
+.ol-top .ol-src { flex: 1; font: 400 12px/1.3 var(--f-display); white-space: normal; color: var(--muted); }
 .terc { display: flex; height: 22px; border-radius: 3px; overflow: hidden; font: 500 11px/22px var(--f-mono); position: relative; }
 .terc .seg { cursor: help; }
 .terc .seg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
@@ -178,6 +179,8 @@ i.none { background: var(--muted); border-color: var(--muted); opacity: .4; widt
 .stn .tag.agree { border-color: var(--station); color: var(--station); }
 .stn .tag.disagree { border-color: var(--warm); color: var(--warm); }
 .stn .muted { color: var(--muted); }
+.chip .muted { color: var(--muted); }
+.lvl-note { margin: 0 16px 10px; padding: 6px 10px; max-width: 90ch; border-left: 3px solid var(--station); font: 400 13.5px/1.45 var(--f-display); color: var(--ink); background: color-mix(in srgb, var(--station) 7%, transparent); }
 .stn-line { fill: none; stroke: var(--station); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .stn-pt { fill: var(--station); }
 .badge { display: inline-block; font: 600 11px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; padding: 3px 6px; border-radius: 3px; border: 1px solid var(--ink); margin-left: 4px; vertical-align: 2px; }
@@ -259,7 +262,7 @@ footer .wrap { padding-block: 20px 28px; font: 400 13px/1.5 var(--f-display); co
 <div class="banner" id="banner" hidden><div class="wrap" id="banner-text"></div></div>
 <main id="app"><div class="wrap loading">Loading…</div></main>
 <footer><div class="wrap">
-  <span>Weather: ERA5 reanalysis (Copernicus Climate Change Service). El Niño index: NOAA CPC Relative Oceanic Niño Index (RONI).</span>
+  <span>Weather: ERA5 reanalysis (Copernicus Climate Change Service). Weather stations: NOAA GHCN-Daily and Global Surface Summary of the Day (GSOD). El Niño index: NOAA CPC Relative Oceanic Niño Index (RONI).</span>
   <span id="foot-run"></span>
 </div></footer>
 <div class="tip" id="tip" hidden></div>
@@ -398,7 +401,7 @@ function renderCover() {
       <h1 style="margin-top:10px">A <em>strong El Niño</em> is building. What it means for C40 Cities.</h1>
     </div>
     <div>
-      <p>For each city included in C40 we measure how temperature, rainfall and humidity have responded to El Niño since 1951 for both the boreal winter and spring seasons. We look at these seasons as a whole and at their coldest and hottest days, as well as their driest and wettest. We also take into account long-term trends. Pick a city on the map to see its record and 2027 outlook.</p>
+      <p>For each city included in C40 we measure how temperature, rainfall and humidity have responded to El Niño since 1951 for both the boreal winter and spring seasons. We look at these seasons as a whole and at their coldest and hottest days, as well as their driest and wettest. We also take into account long-term trends. Select a city on the map to see its record and 2027 outlook.</p>
     </div>
     <div class="facts">
       <div><span class="k">El Niño index (RONI), Sep–Nov 2026${m.son_2026_estimated ? ", estimated" : ""}</span><span class="v">+${x.toFixed(2)} °C</span></div>
@@ -497,7 +500,7 @@ function cityTip(c, s) {
   return `<b>${esc(placeName(c))}</b><br>${v.name}, ${SEASON[S.season].short} after El Niño: ${CONF_TIER[s.confidence] ? dir : "no clear shift"}<br>` +
     `Confidence: ${esc(s.confidence)}<br>This season: <span class="mono">${sgn(s.effect, v.dp)} ${v.unit}</span>` +
     (s.ratio != null ? `, <span class="mono">${fmt(s.ratio, 1)}×</span> the normal year-to-year swing` : `, ${esc(s.size || "")}`) +
-    (chance[1] != null ? `<br>${chance[0]}: ${pct(chance[1])}` : "");
+    (chance[1] != null ? `<br>${chance[0]}: ${pct(chance[1])}` : "") + (s.source === "station" ? `<br><span class="muted">From the nearest weather station</span>` : "");
 }
 function drawIndex() {
   const el = document.getElementById("regions"); if (!el) return;
@@ -601,7 +604,8 @@ function cityBody(c, D, sd) {
       anomTip = `<b>${anomTxt}</b><br>${esc(why)}${x.forecast_sd != null ? ` The forecast spread is ±${fmt(x.forecast_sd, v.dp)}${pu}.` : ""}${pu === " points" ? " Points are percentage points." : ""}`;
     }
     const anomId = anomTip ? TIPS.push(anomTip) - 1 : null;
-    return `<div class="ol-row"><div class="ol-top"><b>${v.name}</b><span${anomId != null ? ` data-tip="${anomId}" tabindex="0"` : ""}>${anomTxt}</span></div>
+    const src = x.source === "station" ? `<span class="ol-src">From the ${esc(x.station_name)} weather station</span>` : "";
+    return `<div class="ol-row"><div class="ol-top"><b>${v.name}</b>${src}<span${anomId != null ? ` data-tip="${anomId}" tabindex="0"` : ""}>${anomTxt}</span></div>
       <div class="terc" role="img" aria-label="${loT} ${pct(lo)}, near normal ${pct(mid)}, ${hiT.toLowerCase()} ${pct(hi)}">${bar}</div>
       <p>${esc(x.forecast_words || "")}${why ? ". " + esc(why) : ""}</p></div>`;
   }).join("");
@@ -630,17 +634,29 @@ function varPanel(v, x) {
   const unitEff = v.unit === "%" || v.unit === "% of days" ? "points" : v.unit;
   return `<div class="panel" id="p-${v.key}">
     <div class="panel-head"><h2>${v.name}<small>${esc(v.seasonal.toLowerCase())}</small></h2></div>
+    ${levelNote(v, x)}
     <div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" data-v="${v.key}" data-t="${t[0]}" aria-selected="${t[0] === cur}">${t[1]}</button>`).join("")}</div>
     <div class="chart" id="c-${v.key}" data-tab="${cur}"></div>
     <p class="caption" id="cap-${v.key}"></p>
     <div class="chips">
       <div class="chip"><div class="label">Long-term trend</div><div class="v">${sgn(x.trend_per_decade, v.tdp)}</div><div class="s">${v.trendUnit}${trendTxt}</div></div>
       <div class="chip"><div class="label">El Niño effect</div><div class="v">${sgn(x.enso_effect_per_degC, v.tdp)}</div><div class="s">${unitEff} per +1 °C of Sep–Nov RONI</div></div>
-      <div class="chip"><div class="label">Confidence</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.confidence)}${x.survives_fdr ? '<span class="badge" title="Survives the false-discovery-rate correction across all ${S.meta.n_tests || 768} tests">FDR</span>' : ""}</div><div class="s">p ${pval(x.enso_p)}; explains ${pct(x.fraction_explained)} of year-to-year swings</div></div>
-      <div class="chip"><div class="label">Size this season</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.size)}</div><div class="s">${sgn(x.effect_this_season, v.dp)} ${unitEff}, ${fmt(x.effect_ratio, 1)}× a normal swing${x.shrink_factor != null ? ` (${Math.round(x.shrink_factor * 100)}% of the fitted effect after shrinkage)` : ""}${once ? `; without El Niño about once every ${once} years` : ""}</div></div>
+      <div class="chip"><div class="label">Confidence</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.confidence)}${x.survives_fdr ? '<span class="badge" title="Survives the false-discovery-rate correction across all ${S.meta.n_tests || 768} tests">FDR</span>' : ""}</div><div class="s">p ${pval(x.enso_p)}; explains ${pct(x.fraction_explained)} of year-to-year swings${x.softened ? "; lowered because local records don't confirm it (see Data &amp; Methods)" : ""}</div></div>
+      ${CONF_TIER[x.confidence]
+        ? `<div class="chip"><div class="label">Size this season</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.size)}</div><div class="s">${sgn(x.effect_this_season, v.dp)} ${unitEff}, ${fmt(x.effect_ratio, 1)}× a normal swing${x.shrink_factor != null ? ` (${Math.round(x.shrink_factor * 100)}% of the fitted effect after shrinkage)` : ""}${once ? `; without El Niño about once every ${once} years` : ""}</div></div>`
+        : `<div class="chip"><div class="label">Size this season</div><div class="v muted">–</div><div class="s">Shown only for Clear or Strong El Niño links</div></div>`}
     </div>
     ${stationStrip(v, x)}
   </div>`;
+}
+// ERA5 series whose average level is far from the nearest station's (09b_final_facts.py, "level_mismatch").
+function levelNote(v, x) {
+  const n = x.level_mismatch; if (!n) return "";
+  const lv = val => v.key === "precipitation" ? `about ${fmt(Math.round(val / 5) * 5, 0)} mm a season` : v.key === "temperature" ? `${fmt(val, 1)} °C` : `${fmt(val, 0)}%`;
+  if (!n.station_name)
+    return `<p class="lvl-note">ERA5's ${v.name.toLowerCase()} here (${lv(n.era5_mean)}) is far above what the city records, and there is no long-running weather station nearby to compare. Read the level with care; the El Niño analysis uses the ups and downs from year to year.</p>`;
+  const dir = n.era5_mean > n.station_mean ? "above" : "below";
+  return `<p class="lvl-note">ERA5's ${v.name.toLowerCase()} here runs well ${dir} the nearest weather station (${esc(n.station_name)}): ${lv(n.era5_mean)} against ${lv(n.station_mean).replace(" a season", "")} on average over the same ${n.seasons} seasons. Read the level with care; the El Niño analysis uses the ups and downs from year to year.</p>`;
 }
 // Weather-station check: the same model fitted to the nearest long-running station, compared with
 // ERA5 over the same seasons (code/09_station_compare.py).
@@ -652,10 +668,9 @@ function stationStrip(v, x) {
   const cls = st.enso_agreement === "agree" || st.enso_agreement === "same direction" ? "agree" : st.enso_agreement === "disagree" ? "disagree" : "";
   const where = `${esc(st.station_name || st.station_id)}${st.station_km != null ? `, ${fmt(st.station_km, 0)} km away` : ""}; ${st.first_year}–${st.last_year}, ${st.station_seasons} seasons`;
   const eff = `El Niño effect per +1 °C: station <span class="mono">${sgn(st.station_enso_effect, v.tdp)}</span> (p ${pval(st.station_enso_p)}), ERA5 over the same seasons <span class="mono">${sgn(st.era5_enso_effect_same_years, v.tdp)}</span> (p ${pval(st.era5_enso_p_same_years)}) ${unitEff}`;
-  let clim = "";
-  if (st.normal_ratio != null && (st.normal_ratio < 0.67 || st.normal_ratio > 1.5) && v.key === "precipitation")
-    clim = ` <b>The station's normal (${fmt(st.station_normal, 0)} mm) is ${st.normal_ratio < 1 ? "far below" : "far above"} ERA5's (${fmt(st.era5_normal_same_years, 0)} mm), so ERA5 rainfall amounts here are not representative of the city.</b>`;
-  return `<div class="stn"><span class="tag ${cls}">${word}</span><span>Weather station (${where}): ${eff}. Year-to-year correlation with ERA5 r = ${fmt(st.track_r, 2)}; the dashed purple line in the yearly chart is the station.${clim}</span></div>`;
+  if (x.source === "station")
+    return `<div class="stn"><span class="tag agree">Source</span><span>This outlook uses the weather station (${where}). Compared with ERA5 over the same seasons: ${eff}; year-to-year correlation r = ${fmt(st.track_r, 2)}.</span></div>`;
+  return `<div class="stn"><span class="tag ${cls}">${word}</span><span>Weather station (${where}): ${eff}. Year-to-year correlation with ERA5 r = ${fmt(st.track_r, 2)}.</span></div>`;
 }
 function drawCityCharts(D, sd) {
   drawRoni(sd);
@@ -723,9 +738,10 @@ function drawRoni(sd) {
 function drawVar(v, sd) {
   const el = document.getElementById("c-" + v.key), tab = el.dataset.tab, x = sd.variables[v.key];
   const cap = document.getElementById("cap-" + v.key);
-  if (tab === "pct") { drawPct(el, v, x, sd); cap.textContent = pctCaption(v, x); }
-  else if (tab === "enso") { drawScatter(el, v, x, sd); cap.textContent = `Each dot is one ${SEASON[S.season].short} season, shifted to today's climate by removing the long-term trend, plotted against the El Niño index (RONI) of the fall before. The slope of the line is El Niño's effect. The dashed red line marks this year's Sep–Nov value.`; }
-  else { drawTime(el, v, x, sd); cap.textContent = `Dots are observed ${SEASON[S.season].short} values, colored by the El Niño state of the fall before. The dashed line is the long-term trend; the solid line adds El Niño's effect. The gray band is the near-normal third of 1991–2020 seasons. The ring at ${S.meta.forecast_year} is the expected value with its likely range (80%).${x.station && x.station.values ? " Purple squares and the dashed purple line are the nearest weather station." : ""}`; }
+  const exNote = (x.excluded || []).map(e => ` The ${S.season === "DJF" ? `Dec ${e.year - 1}–Feb ${e.year}` : `Mar–May ${e.year}`} season is left out: ${e.reason}`).join("");
+  if (tab === "pct") { drawPct(el, v, x, sd); cap.textContent = pctCaption(v, x) + exNote; }
+  else if (tab === "enso") { drawScatter(el, v, x, sd); cap.textContent = `Each dot is one ${SEASON[S.season].short} season, shifted to today's climate by removing the long-term trend, plotted against the El Niño index (RONI) of the fall before. The slope of the line is El Niño's effect. The dashed red line marks this year's Sep–Nov value.` + exNote; }
+  else { drawTime(el, v, x, sd); cap.textContent = `Dots are observed ${SEASON[S.season].short} values, colored by the El Niño state of the fall before. The dashed line is the long-term trend; the solid line adds El Niño's effect. The gray band is the near-normal third of 1991–2020 seasons. The ring at ${S.meta.forecast_year} is the expected value with its likely range (80%).${x.source === "station" ? ` Dots are the ${x.station_name} weather station, which this outlook uses; the thin purple line is ERA5 at the city's grid point, for reference.` : x.station && x.station.values ? " Dots are ERA5 at the city's grid point; the thin purple line is the nearest weather station, for reference." : ""}` + exNote; }
 }
 function pctCaption(v, x) {
   const p = x.percentiles || {};
@@ -738,8 +754,13 @@ function drawTime(el, v, x, sd) {
   const yrs = sd.years, L = sd.roni_lead, vals = x.values, f = x.fit;
   const xs = d3.scaleLinear().domain([yrs[0] - 1, FY + 1]).range([0, F.iw]);
   const fm = x.forecast_mean, fs = x.forecast_sd, z = 1.2816;
-  const sv = x.station && x.station.values ? x.station.values : null;
-  const all = vals.filter(d => d != null).concat(fm != null ? [fm - z * fs, fm + z * fs] : []).concat(sv ? sv.filter(d => d != null) : []);
+  const r80 = x.range80 || (fm != null ? [fm - z * fs, fm + z * fs] : null);
+  // One main series (dots) = whatever drives the outlook; the other is a thin purple reference line.
+  const stationLed = x.source === "station";
+  const sv = stationLed ? (x.era5_values || null) : (x.station && x.station.values ? x.station.values : null);
+  const mainName = stationLed ? "Station" : "ERA5", refName = stationLed ? "ERA5 grid point" : "Station";
+  const tu = f && f.trend_until != null ? f.trend_until : FY, tl = yr => f.a2027 + f.c * (Math.min(yr, tu) - tu);
+  const all = vals.filter(d => d != null).concat(r80 || []).concat(sv ? sv.filter(d => d != null) : []);
   const y = d3.scaleLinear().domain(d3.extent(all)).nice().range([F.ih, 0]);
   F.g.append("g").attr("class", "ax grid").call(d3.axisLeft(y).ticks(5).tickSize(-F.iw));
   yearAxis(F.g, xs, F.ih, F.w);
@@ -748,30 +769,32 @@ function drawTime(el, v, x, sd) {
     F.g.append("text").attr("class", "band-label").attr("x", 4).attr("y", y(f.tercile_high) + 11).text("near normal (1991–2020)");
   }
   const pts = yrs.map((yr, i) => ({ yr, v: vals[i], l: L[i] })).filter(d => d.v != null);
-  F.g.append("path").attr("class", "obs-line").attr("d", d3.line().x(d => xs(d.yr)).y(d => y(d.v))(pts));
+  // break the line where a season is missing (station records have gaps)
+  const full = yrs.map((yr, i) => ({ yr, v: vals[i] }));
+  F.g.append("path").attr("class", "obs-line").attr("d", d3.line().defined(d => d.v != null).x(d => xs(d.yr)).y(d => y(d.v))(full));
   if (f) {
-    const tr = yrs.concat([FY]).map(yr => [xs(yr), y(f.a2027 + f.c * (yr - FY))]);
+    const tr = yrs.concat([FY]).map(yr => [xs(yr), y(tl(yr))]);
     F.g.append("path").attr("class", "trend-line").attr("d", d3.line()(tr));
-    const md = yrs.map((yr, i) => [xs(yr), y(f.a2027 + f.b * L[i] + f.c * (yr - FY))]);
+    const md = yrs.map((yr, i) => [xs(yr), y(tl(yr) + f.b * L[i])]);
     F.g.append("path").attr("class", "model-line").attr("d", d3.line().curve(d3.curveStep)(md)).attr("opacity", .55);
   }
   if (sv) {
-    const sp = yrs.map((yr, i) => ({ yr, v: sv[i] })).filter(d => d.v != null);
-    F.g.append("path").attr("class", "stn-line").attr("d", d3.line().x(d => xs(d.yr)).y(d => y(d.v))(sp));
+    const sf = yrs.map((yr, i) => ({ yr, v: sv[i] })), sp = sf.filter(d => d.v != null);
+    F.g.append("path").attr("class", "stn-line").attr("d", d3.line().defined(d => d.v != null).x(d => xs(d.yr)).y(d => y(d.v))(sf));
     F.g.append("g").selectAll("rect").data(sp).join("rect").attr("class", "stn-pt").attr("x", d => xs(d.yr) - 2).attr("y", d => y(d.v) - 2).attr("width", 4).attr("height", 4);
   }
   F.g.append("g").selectAll("circle").data(pts).join("circle").attr("class", d => leadClass(d.l)).attr("cx", d => xs(d.yr)).attr("cy", d => y(d.v)).attr("r", 3.4);
   if (fm != null) {
-    F.g.append("line").attr("class", "fc-range").attr("x1", xs(FY)).attr("x2", xs(FY)).attr("y1", y(fm - z * fs)).attr("y2", y(fm + z * fs));
+    F.g.append("line").attr("class", "fc-range").attr("x1", xs(FY)).attr("x2", xs(FY)).attr("y1", y(r80[0])).attr("y2", y(r80[1]));
     F.g.append("circle").attr("class", "fc-pt").attr("cx", xs(FY)).attr("cy", y(fm)).attr("r", 5.5);
   }
   F.g.append("text").attr("class", "ax").attr("x", -m.l + 4).attr("y", -4).append("tspan").attr("fill", "currentColor").text("");
   F.svg.append("text").attr("x", 4).attr("y", 10).attr("class", "band-label").text(v.unit);
   hoverYears(F.g, xs, F.ih, F.iw, yrs, (yr, i) => {
-    if (yr === FY && fm != null) return `<b>${SEASON[S.season].short} ${FY} outlook</b><br>Expected <span class="mono">${fmt(fm, v.dp)} ${v.unit}</span><br>Likely range <span class="mono">${fmt(fm - z * fs, v.dp)}–${fmt(fm + z * fs, v.dp)}</span><br>${esc(x.forecast_words || "")}`;
-    if (i < 0 || vals[i] == null) return null;
-    const model = f ? f.a2027 + f.b * L[i] + f.c * (yr - FY) : null;
-    return `<b>${SEASON[S.season].short} ${yr}</b><br>ERA5 <span class="mono">${fmt(vals[i], v.dp)} ${v.unit}</span>${sv && sv[i] != null ? `<br>Station <span class="mono">${fmt(sv[i], v.dp)} ${v.unit}</span>` : ""}<br>Trend + El Niño <span class="mono">${fmt(model, v.dp)}</span><br>Fall RONI <span class="mono">${sgn(L[i], 2)}</span> · ${leadWord(L[i])}`;
+    if (yr === FY && fm != null) return `<b>${SEASON[S.season].short} ${FY} outlook</b><br>Expected <span class="mono">${fmt(fm, v.dp)} ${v.unit}</span><br>Likely range <span class="mono">${fmt(r80[0], v.dp)}–${fmt(r80[1], v.dp)}</span><br>${esc(x.forecast_words || "")}`;
+    if (i < 0 || (vals[i] == null && !(sv && sv[i] != null))) return null;
+    const model = f ? tl(yr) + f.b * L[i] : null;
+    return `<b>${SEASON[S.season].short} ${yr}</b><br>${mainName} <span class="mono">${fmt(vals[i], v.dp)} ${v.unit}</span>${sv && sv[i] != null ? `<br>${refName} <span class="mono">${fmt(sv[i], v.dp)} ${v.unit}</span>` : ""}<br>Trend + El Niño <span class="mono">${fmt(model, v.dp)}</span><br>Fall RONI <span class="mono">${sgn(L[i], 2)}</span> · ${leadWord(L[i])}`;
   });
 }
 function drawPct(el, v, x, sd) {
@@ -815,7 +838,8 @@ function drawPct(el, v, x, sd) {
 function drawScatter(el, v, x, sd) {
   const m = { t: 14, r: 18, b: 40, l: 46 }, F = frame(el, 300, m), FY = S.meta.forecast_year, xr = S.meta.son_2026_roni, f = x.fit;
   if (!f) { el.innerHTML = '<p class="caption">No fit available.</p>'; return; }
-  const pts = sd.years.map((yr, i) => ({ yr, l: sd.roni_lead[i], v: x.values[i] == null ? null : x.values[i] - f.c * (yr - FY) })).filter(d => d.v != null);
+  const tu = f.trend_until != null ? f.trend_until : FY;
+  const pts = sd.years.map((yr, i) => ({ yr, l: sd.roni_lead[i], v: x.values[i] == null ? null : x.values[i] - f.c * (Math.min(yr, tu) - tu) })).filter(d => d.v != null);
   const xe = d3.extent(pts.map(d => d.l).concat([xr]));
   const xs = d3.scaleLinear().domain([Math.min(-2, xe[0]), Math.max(2, xe[1])]).nice().range([0, F.iw]);
   const fm = x.forecast_mean;
@@ -850,7 +874,7 @@ function renderMethods() {
   const nTests = m.n_tests || 768;
   const size = m.size.map((r, i, a) => `<tr><td>${r[1]}</td><td class="mono">${i === a.length - 1 ? "≥ " + r[0] : r[0] + " – " + a[i + 1][0]}</td></tr>`).join("");
   app.innerHTML = `<div class="wrap doc">
-  <nav aria-label="On this page"><a href="#methods" data-to="m-data">Data</a><a href="#methods" data-to="m-model">The model</a><a href="#methods" data-to="m-pct">Extremes</a><a href="#methods" data-to="m-labels">Labels</a><a href="#methods" data-to="m-fc">Outlook</a><a href="#methods" data-to="m-limits">Limits</a><a href="#methods" data-to="m-files">Data files</a></nav>
+  <nav aria-label="On this page"><a href="#methods" data-to="m-data">Data</a><a href="#methods" data-to="m-model">The model</a><a href="#methods" data-to="m-stn">Weather stations</a><a href="#methods" data-to="m-pct">Extremes</a><a href="#methods" data-to="m-labels">Labels</a><a href="#methods" data-to="m-fc">Outlook</a><a href="#methods" data-to="m-limits">Limits &amp; caveats</a><a href="#methods" data-to="m-files">Data files</a></nav>
   <article>
     <h1>Data &amp; Methods</h1>
     <p>Each number in this analysis comes from one regression per city, season and variable, fitted to ${m.fit_years[1] - m.fit_years[0] + 1} seasons (${m.fit_years[0]}–${m.fit_years[1]}). The same model gives the long-term trend, El Niño's effect, how confident we are in it, how large it is, and the ${m.forecast_year} outlook.</p>
@@ -871,6 +895,11 @@ function renderMethods() {
       <li><b>FDR.</b> We test ${nTests} El Niño effects (96 cities × 2 seasons × 4 variables), so a few would pass p &lt; 0.05 by chance. Effects marked FDR survive the Benjamini–Hochberg false-discovery-rate correction at 5%. In practice that bar sits near p = 0.01.</li>
     </ul>
 
+    <h2 id="m-stn">Weather stations</h2>
+    <p>Every city is checked against the nearest long-running weather station within 50 km: GHCN-Daily for temperature and rainfall, GSOD for humidity (from dew point), both from NOAA. A station season counts when at least 80% of its days have data. The same model is fitted to the station's seasons and to ERA5 over the same seasons, so the two are compared like for like. Each panel's station strip shows the result; the purple line on the yearly chart is the reference series.</p>
+    <p><b>Rain from stations.</b> Rainfall and rainy days come from the station wherever its record can carry a forecast: at least 25 complete seasons, at least 15 of them in 1991–2020, and a record running to 2010 or later. That covers about half the city-seasons. There the station's own fit gives the normal, trend, El Niño effect and odds, and the station is the main series on the chart, with ERA5 as the reference line. A station's trend is not extended past its last season. Station results are labeled at most Clear, because the false-discovery-rate correction behind Strong was run over the ERA5 tests. Temperature and humidity stay ERA5, which tracks the stations closely (median year-to-year correlation 0.95 for temperature).</p>
+    <p><b>How well they agree.</b> Where ERA5 finds a Clear or Strong El Niño effect and a station can test it, the station never shows the opposite: of 166 such cases, 98 show the same link, 44 point the same way less clearly, and the rest are short records where neither shows it.</p>
+
     <h2 id="m-pct">Extremes: the coolest, typical and hottest days</h2>
     <p>The same model is fitted to every day of the season with quantile regression for the 5th, 50th and 95th percentiles, so we can ask whether El Niño moves the cold tail, the middle and the hot tail by different amounts. Rainfall uses wet days (≥ ${m.wet_day_mm} mm) only. Uncertainty comes from a year-block bootstrap: whole seasons are resampled, the same draws for all three percentiles, which gives a valid test for whether the two tails move differently.${m.quantile_capped_share != null ? ` Each cell uses ${m.quantile_bootstrap_reps} replicates; ${(m.quantile_capped_share * 100).toFixed(1)}% of all fits reached the solver's iteration cap of 1,000 and are kept, and the table records the count per cell.` : ""}</p>
 
@@ -879,19 +908,28 @@ function renderMethods() {
     <div class="tbl"><table><thead><tr><th>Confidence</th><th>p-value</th></tr></thead><tbody>${conf}</tbody></table></div>
     <div class="tbl" style="margin-top:16px"><table><thead><tr><th>Size</th><th>Effect ÷ normal swing</th></tr></thead><tbody>${size}</tbody></table></div>
     <p>"Without El Niño, about once every N years" turns the size ratio into a return period: how often a season this far from the trend would happen by chance alone, assuming normally distributed swings.</p>
-    ${m.strong_is_fdr ? `<p>Of the ${nTests} tests, about 400 behave as if there were no effect at all (twice the number with p ≥ 0.5). Spread over the tiers, that makes roughly 2% of Strong labels, a fifth of Clear labels and a third of Suggestive labels chance findings. The city descriptions call an effect "well-established" only when it is Strong.</p>` : ""}
+    ${m.strong_is_fdr ? `<p>Of the ${nTests} tests, about 400 behave as if there were no effect at all (twice the number with p ≥ 0.5). Spread over the tiers, that makes roughly 2% of Strong labels, a fifth of Clear labels and a third of Suggestive labels chance findings.</p>`: ""}
+    <p>The city descriptions treat an El Niño effect as established when it is <b>Clear or Strong</b>, and only then state it with numbers. Suggestive effects are named as weak links; effects with no identifiable link are not quantified. The size label and the "once every N years" figure appear only for Clear or Strong links, since a size means little when the link itself may be chance.</p>
 
     <h2 id="m-fc">The ${m.forecast_year} outlook</h2>
 <pre>expected = a + c · (${m.forecast_year} − t̄) + ${m.shrink ? "b̃" : "b"} · RONI(Sep–Nov ${m.forecast_year - 1})
 spread   = √( residual² + parameter uncertainty + ${m.shrink ? "b̃" : "b"}² · RONI uncertainty² )${m.shrink ? `
 b̃        = b · τ² / (τ² + se²)` : ""}</pre>
     ${m.shrink ? `<p>b̃ is the fitted El Niño effect shrunk toward zero by an empirical-Bayes factor. τ² is the spread of true effects across the 96 cities for that season and variable, estimated as the variance of the fitted effects minus their mean squared standard error; se is the city's own standard error. A Strong effect keeps nearly all of its value. An effect indistinguishable from zero keeps a sixth or less, so it no longer tilts the outlook. The size label, the return period and the city descriptions use b̃; the confidence label and the El Niño effect chip report the unshrunk fit.</p>` : ""}
-    <p>The chances of below-, near- and above-normal are the shares of a normal distribution with that center and spread that fall below, between and above the 1991–2020 thirds. The outlook includes the trend, so warming cities lean warm even without El Niño. Chances above 95% are written as "very likely (>95%)", because a bell curve overstates certainty far into its tails.${m.dry_season_mm ? ` Rainfall and rainy-day outlooks are not ranked where the 1991–2020 normal is under ${m.dry_season_mm} mm.` : ""}</p>
+    <p>The chances of below-, near- and above-normal are the shares of a normal distribution with that center and spread that fall below, between and above the 1991–2020 thirds. The outlook includes the trend, so warming cities lean warm even without El Niño. Chances above 95% are written as "very likely (>95%)", because a bell curve overstates certainty far into its tails.</p>
+    <p><b>Wording.</b> One rule describes every outlook, in the bars and in the text: a side is named only when its chance is at least 55% and the expected change points the same way. From 55% it is "more likely than not", from 66% "likely", above 95% "very likely". Anything else is "close to even odds". The expected change can point against the largest third when the 1991–2020 seasons are lopsided, as rainfall often is.</p>
+    <p><b>Physical limits.</b> A bell curve can run past zero or 100%, so expected rainfall is floored at 0 mm, rainy days are kept within 0–100% and humidity at most 100%, in the expected value and its likely range. The chances are unaffected.</p>
+    ${m.dry_season_mm ? `<p><b>Dry seasons.</b> Where a season's normal rainfall is under ${m.dry_season_mm} mm, its rainfall and rainy-day outlooks are not ranked into thirds: a single shower moves a season from the lowest third to the highest, so the odds would mean little. The page gives the normal amount and the direction of any El Niño effect instead.</p>` : ""}
     <p>${m.son_2026_roni_source ? esc(m.son_2026_roni_source) : m.son_2026_estimated ? `Sep–Nov ${m.forecast_year - 1} RONI is not yet observed. The outlook uses an estimate of +${m.son_2026_roni.toFixed(1)} ± ${m.son_2026_roni_sd} °C and will be updated when CPC publishes the value in early December.` : `Sep–Nov ${m.forecast_year - 1} RONI: +${m.son_2026_roni.toFixed(2)} °C.`}${m.roni_record_max ? ` The largest Sep–Nov RONI in the fit is +${m.roni_record_max.toFixed(2)} °C (1997); a season above it puts the outlook beyond the fitted range, where the straight-line assumption is untested.` : ""}</p>
 
     <h2 id="m-limits">Limits</h2>
     <ul>
       <li>One grid point stands for each city, which smooths coastal and urban effects. ERA5 rainfall is model-generated.</li>
+      <li><b>ERA5 rainfall amounts.</b> Where rainfall stays ERA5, the grid point's normal amount can differ from what the city itself records, most often in mountains, deserts and along coasts. The direction of an El Niño effect is more dependable there than its exact size in millimeters.${m.rain_flagged && m.rain_flagged.length ? ` The largest differences (the nearest station's average more than 1.5 times above or below ERA5's, or no usable station where ERA5 looks implausible) are in ${m.rain_flagged.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : ""}</li>
+      <li><b>Rainy days.</b> ERA5 turns light drizzle into rain on many days. At the stations, ERA5's share of days with at least 1 mm is typically about 1.4 times the station's, and in very wet or misty places it shows rain on nearly every day (Quito, Medellín, Jakarta, Singapore). Where rainy days stay ERA5, read them as a direction, not a count.</li>
+      <li><b>Strong El Niños.</b> The straight-line model can miss signals that appear mainly after strong events, and this year's index is beyond the record. Averaging the 9 strong El Niños since 1957 finds 47 such signals, mostly in Europe and North America.</li>
+${(m.excluded || []).map(e => `      <li><b>Season removed.</b> ${esc(e.city)}, ${e.season === "DJF" ? `Dec ${e.year - 1}–Feb ${e.year}` : `Mar–May ${e.year}`} (${e.variables.map(k => ({ precipitation: "rainfall", wet_day_share: "rainy days", temperature: "temperature", rel_humidity: "humidity" })[k]).join(" and ")}): ${esc(e.reason)}</li>`).join("\n")}
+      <li><b>Results the checks do not support.</b> Mexico City's wetter Dec–Feb after El Niño appears in ERA5 but not at the nearest station, and only 5 of the 9 strong events were wetter; its outlook leaves the El Niño part out and the link is labeled Suggestive.</li>
       <li>Long-term trends that looked unusual were checked against the nearest weather station. Where the station did not confirm them (humidity in Ahmedabad and Dhaka, winter rain in Vancouver), the city descriptions do not quote the ERA5 trend; where no usable station record exists (dry-season rain in Freetown, Lagos and Accra; autumn temperature in Santiago), the descriptions say so. The charts still show ERA5.</li>
       <li>El Niño's effect is assumed to be a straight line in RONI, and warming a straight line in time, over ${m.fit_years[0]}–${m.fit_years[1]}.</li>
       <li>El Niño is the only climate driver in the model; the Indian Ocean Dipole and Atlantic patterns are not included.</li>
@@ -899,7 +937,7 @@ b̃        = b · τ² / (τ² + se²)` : ""}</pre>
     </ul>
 
     <h2 id="m-files">Data files</h2>
-    <p>Everything behind this page is public in the repository <a href="https://github.com/phuybers3/c40-el-nino-outlook">phuybers3/c40-el-nino-outlook</a>. The tables are in <a href="https://github.com/phuybers3/c40-el-nino-outlook/tree/main/data/processed"><code>data/processed/</code></a> (<code>linear_results.csv</code>, <code>quantile_results.csv</code>, <code>city_facts.json</code>); <a href="https://github.com/phuybers3/c40-el-nino-outlook/blob/main/C40_ENSO_outlook.xlsx"><code>C40_ENSO_outlook.xlsx</code></a> holds the same numbers with the labels and the odds as live formulas; the daily ERA5 panel that the fits start from is attached to the release <a href="https://github.com/phuybers3/c40-el-nino-outlook/releases/tag/data-2026-10-31">data-2026-10-31</a>; and <code>python code/run.py</code> rebuilds everything, with the run order and the validation commands in the <a href="https://github.com/phuybers3/c40-el-nino-outlook#readme">README</a>. The files this page reads are served beside it: <a href="data/cities.json"><code>cities.json</code></a>, <a href="data/meta.json"><code>meta.json</code></a> and one file per city under <code>data/city/</code>. ${m.paragraph_source ? `City descriptions are written by <a href="https://github.com/phuybers3/c40-el-nino-outlook/blob/main/code/05_write_paragraphs.py"><code>code/05_write_paragraphs.py</code></a> into <a href="https://github.com/phuybers3/c40-el-nino-outlook/blob/main/${esc(m.paragraph_source)}"><code>${esc(m.paragraph_source)}</code></a>.` : ""}</p>
+    <p>Everything behind this page is public in the repository <a href="https://github.com/phuybers3/c40-el-nino-outlook">phuybers3/c40-el-nino-outlook</a>. The tables are in <a href="https://github.com/phuybers3/c40-el-nino-outlook/tree/main/data/processed"><code>data/processed/</code></a> (<code>linear_results.csv</code>, <code>quantile_results.csv</code>, <code>city_facts.json</code>); <a href="https://github.com/phuybers3/c40-el-nino-outlook/blob/main/C40_ENSO_outlook.xlsx"><code>C40_ENSO_outlook.xlsx</code></a> holds the same numbers with the labels and the odds as live formulas; the daily ERA5 panel that the fits start from is attached to the release <a href="https://github.com/phuybers3/c40-el-nino-outlook/releases/tag/data-2026-10-31">data-2026-10-31</a>; and <code>python code/run.py</code> rebuilds everything, with the run order and the validation commands in the <a href="https://github.com/phuybers3/c40-el-nino-outlook#readme">README</a>. The files this page reads are served beside it: <a href="data/cities.json"><code>cities.json</code></a>, <a href="data/meta.json"><code>meta.json</code></a> and one file per city under <code>data/city/</code>. City descriptions are written by <code>code/05b_write_descriptions.py</code> into <code>docs/city_descriptions.md</code>; the station comparison is <code>code/09_station_compare.py</code> (results in <code>data/processed/station_results.csv</code>), and <code>code/09b_final_facts.py</code> applies the station rainfall, limits and wording to make <code>city_facts_final.json</code>, which the site reads.</p>
   </article></div>`;
   app.querySelectorAll("nav a[data-to]").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.to).scrollIntoView({ behavior: "smooth" }); });
   window.scrollTo(0, 0);
