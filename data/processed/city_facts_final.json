@@ -306,14 +306,14 @@
       "trend_per_decade": 0.2806831676981458,
       "trend_p": 1.1449458474223304e-113,
       "enso_effect_per_degC": 0.2436661720200206,
-      "enso_p": 4.522335483316359e-13,
+      "enso_p": 4.5223354833163594e-13,
       "confidence": "Strong",
       "shift_this_season": 0.6164754152106521,
       "lines_cross": false
      },
      "p95": {
       "trend_per_decade": 0.286742816783101,
-      "trend_p": 3.295942459327472e-121,
+      "trend_p": 3.2959424593274716e-121,
       "enso_effect_per_degC": 0.2704489116672164,
       "enso_p": 9.208828020566324e-15,
       "confidence": "Strong",
@@ -468,7 +468,7 @@
     "percentiles": {
      "p05": {
       "trend_per_decade": -0.5022667510658785,
-      "trend_p": 2.156083166469278e-16,
+      "trend_p": 2.1560831664692781e-16,
       "enso_effect_per_degC": -0.2049879860795869,
       "enso_p": 0.2446408139222524,
       "confidence": "No identifiable effect",
@@ -3254,7 +3254,7 @@
     "percentiles": {
      "p05": {
       "trend_per_decade": 0.1414356694631102,
-      "trend_p": 4.47096605692053e-14,
+      "trend_p": 4.4709660569205304e-14,
       "enso_effect_per_degC": 0.1232897597203503,
       "enso_p": 0.0011797908531656,
       "confidence": "Strong",
@@ -4016,7 +4016,7 @@
       "trend_per_decade": 0.2039358424567333,
       "trend_p": 1.1130061979304189e-12,
       "enso_effect_per_degC": 0.4771793918924628,
-      "enso_p": 5.018960117849113e-10,
+      "enso_p": 5.018960117849112e-10,
       "confidence": "Strong",
       "shift_this_season": 1.2072638614879307,
       "lines_cross": false
@@ -4788,7 +4788,7 @@
       "trend_per_decade": 0.171719500994758,
       "trend_p": 2.6987011890163523e-19,
       "enso_effect_per_degC": 0.2168120233559989,
-      "enso_p": 6.749909163385811e-10,
+      "enso_p": 6.74990916338581e-10,
       "confidence": "Strong",
       "shift_this_season": 0.5485344190906771,
       "lines_cross": false
@@ -6036,7 +6036,7 @@
     "percentiles": {
      "p05": {
       "trend_per_decade": 0.288274094042257,
-      "trend_p": 3.7233586677907223e-22,
+      "trend_p": 3.723358667790722e-22,
       "enso_effect_per_degC": 0.1330779257702888,
       "enso_p": 0.0431738412136485,
       "confidence": "Clear",
@@ -8504,7 +8504,7 @@
      },
      "p95": {
       "trend_per_decade": 0.1716100535746376,
-      "trend_p": 6.9598618859602385e-15,
+      "trend_p": 6.959861885960239e-15,
       "enso_effect_per_degC": 0.2705199576232365,
       "enso_p": 2.580171616574896e-05,
       "confidence": "Strong",
@@ -9191,7 +9191,7 @@
       "enso_difference": -1.8250126226433,
       "enso_difference_p": 0.1057929052191111,
       "trend_difference": -3.5772904568034414,
-      "trend_difference_p": 2.1605917656714255e-11
+      "trend_difference_p": 2.1605917656714252e-11
      }
     },
     "source": "ERA5",
@@ -13730,7 +13730,7 @@
       "trend_per_decade": 0.2401799564821904,
       "trend_p": 8.751135232901268e-37,
       "enso_effect_per_degC": 0.4440853074605648,
-      "enso_p": 8.608834410636899e-16,
+      "enso_p": 8.6088344106369e-16,
       "confidence": "Strong",
       "shift_this_season": 1.1235358278752288,
       "lines_cross": false
@@ -13900,7 +13900,7 @@
       "trend_per_decade": -0.1040989395170494,
       "trend_p": 0.3079274054751104,
       "enso_effect_per_degC": -1.7324002599354529,
-      "enso_p": 2.4775257762093324e-09,
+      "enso_p": 2.477525776209332e-09,
       "confidence": "Strong",
       "shift_this_season": -4.382972657636696,
       "lines_cross": false
@@ -19640,7 +19640,7 @@
       "trend_per_decade": -0.4035674415536561,
       "trend_p": 0.0534857435432155,
       "enso_effect_per_degC": 2.920262880545017,
-      "enso_p": 7.612258506073562e-10,
+      "enso_p": 7.612258506073561e-10,
       "confidence": "Strong",
       "shift_this_season": 7.388265087778892,
       "lines_cross": false
@@ -20370,7 +20370,7 @@
     "percentiles": {
      "p05": {
       "trend_per_decade": -2.5976373845433542,
-      "trend_p": 7.499537524602385e-19,
+      "trend_p": 7.499537524602386e-19,
       "enso_effect_per_degC": 1.5667165716852196,
       "enso_p": 0.044607472849951,
       "confidence": "Clear",
@@ -20399,7 +20399,7 @@
       "enso_difference": -1.1074985090448746,
       "enso_difference_p": 0.1110042051041185,
       "trend_difference": 2.2216325103484538,
-      "trend_difference_p": 4.762330401726089e-17
+      "trend_difference_p": 4.7623304017260886e-17
      }
     },
     "source": "ERA5",
@@ -36301,7 +36301,7 @@
       "enso_difference": 0.3754422310703553,
       "enso_difference_p": 0.4615358598571013,
       "trend_difference": 1.465317128337208,
-      "trend_difference_p": 2.0246379103574732e-10
+      "trend_difference_p": 2.0246379103574727e-10
      }
     },
     "source": "ERA5",
@@ -43323,9 +43323,9 @@
     "percentiles": {
      "p05": {
       "trend_per_decade": 0.3270952262358695,
-      "trend_p": 2.40317195627822e-49,
+      "trend_p": 2.4031719562782198e-49,
       "enso_effect_per_degC": 0.5138121008435114,
-      "enso_p": 2.384032789839116e-48,
+      "enso_p": 2.3840327898391157e-48,
       "confidence": "Strong",
       "shift_this_season": 1.2999446151340837,
       "lines_cross": false
@@ -43596,7 +43596,7 @@
       "trend_per_decade": 0.2863384906398147,
       "trend_p": 1.91046871081232e-40,
       "enso_effect_per_degC": 0.3831646204744743,
-      "enso_p": 1.7183044356580471e-18,
+      "enso_p": 1.7183044356580473e-18,
       "confidence": "Strong",
       "shift_this_season": 0.9694064898004199,
       "lines_cross": false
@@ -47851,6 +47851,481 @@
      85.28696523956339
     ],
     "lean": "below"
+   }
+  }
+ },
+ {
+  "city": "Pune",
+  "region": "South & West Asia",
+  "season": "DJF",
+  "season_name": "Dec 2026–Feb 2027",
+  "son_2026_roni": 2.53,
+  "son_2026_roni_estimated": true,
+  "variables": {
+   "temperature": {
+    "normal_1991_2020": 20.966664606766408,
+    "trend_per_decade": 0.0926839972069732,
+    "trend_p": 0.0142827858266721,
+    "trend_total_since_1951": 0.6951299790522991,
+    "enso_effect_per_degC": 0.0683284184591942,
+    "enso_p": 0.4305527039039848,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 0.0086520564882003,
+    "intrinsic_sd": 0.6855010525807288,
+    "effect_this_season": 0.1728708987017613,
+    "effect_ratio": 0.2521818136543313,
+    "size": "Noticeable",
+    "size_typical_el_nino": "Negligible",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": 0.5469166315173517,
+    "forecast_mean": 21.51358123828376,
+    "forecast_sd": 0.7426862610774091,
+    "p_below": 0.119270559697641,
+    "p_near": 0.25873422512249566,
+    "p_above": 0.6219952151798633,
+    "forecast_words": "More likely than not (62%): a warmer-than-normal season",
+    "within_record": false,
+    "trend_part_2027": 0.37404573281559195,
+    "roni_upper_within_record": false,
+    "years_of_warming_equivalent": 18.651644718744944,
+    "percentiles": {
+     "p05": {
+      "trend_per_decade": 0.1207554594320988,
+      "trend_p": 0.0346456666527896,
+      "enso_effect_per_degC": 0.0744682256899412,
+      "enso_p": 0.3984902212108525,
+      "confidence": "No identifiable effect",
+      "shift_this_season": 0.18840461099555122,
+      "lines_cross": false
+     },
+     "p50": {
+      "trend_per_decade": 0.0786586945704988,
+      "trend_p": 0.0553505963304055,
+      "enso_effect_per_degC": 0.0822662325977567,
+      "enso_p": 0.3567521703921247,
+      "confidence": "No identifiable effect",
+      "shift_this_season": 0.20813356847232445,
+      "lines_cross": false
+     },
+     "p95": {
+      "trend_per_decade": 0.0801362906746445,
+      "trend_p": 0.057367309960495,
+      "enso_effect_per_degC": -0.0130523782780195,
+      "enso_p": 0.9193672579517284,
+      "confidence": "No identifiable effect",
+      "shift_this_season": -0.033022517043389335,
+      "lines_cross": false
+     },
+     "tails": {
+      "enso_difference": -0.0875206039679608,
+      "enso_difference_p": 0.4892799670096879,
+      "trend_difference": -0.0406191687574543,
+      "trend_difference_p": 0.4903739925102734
+     }
+    },
+    "source": "ERA5",
+    "range80": [
+     20.56175452608695,
+     22.465407950480568
+    ],
+    "lean": "above"
+   },
+   "precipitation": {
+    "normal_1991_2020": 7.977565148397334,
+    "trend_per_decade": -0.0865989253892884,
+    "trend_p": 0.914803725246033,
+    "trend_total_since_1951": -0.6494919404196631,
+    "enso_effect_per_degC": 1.027423383813901,
+    "enso_p": 0.587149425522919,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 0.0041147298558507,
+    "intrinsic_sd": 14.980862294634496,
+    "effect_this_season": 2.5993811610491697,
+    "effect_ratio": 0.17351345402728632,
+    "size": "Negligible",
+    "size_typical_el_nino": "Negligible",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": 4.172073652015779,
+    "forecast_mean": 12.149638800413113,
+    "forecast_sd": 16.22832047765735,
+    "p_below": 0.2479404599565514,
+    "p_near": 0.07708455059442976,
+    "p_above": 0.6749749894490189,
+    "forecast_words": "Likely (67%): a wetter-than-normal season",
+    "within_record": false,
+    "trend_part_2027": 1.5726924909666096,
+    "roni_upper_within_record": false,
+    "trend_pct_of_normal_per_decade": -1.0855307826183762,
+    "dry_season": true,
+    "source": "ERA5",
+    "range80": [
+     0.0,
+     32.94785432457877
+    ],
+    "lean": "above",
+    "rain_flag": false
+   },
+   "wet_day_share": {
+    "normal_1991_2020": 1.5905575905575906,
+    "trend_per_decade": -0.1198877053649469,
+    "trend_p": 0.4319647520614211,
+    "trend_total_since_1951": -0.8991577902371019,
+    "enso_effect_per_degC": 0.0596900002031608,
+    "enso_p": 0.866673115091729,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 0.0003941174067465,
+    "intrinsic_sd": 2.8174521517521947,
+    "effect_this_season": 0.15101570051399682,
+    "effect_ratio": 0.05360009412052624,
+    "size": "Negligible",
+    "size_typical_el_nino": "Negligible",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": 0.2485592092660951,
+    "forecast_mean": 1.8391167998236857,
+    "forecast_sd": 3.0517158960948554,
+    "p_below": 0.2733707517901103,
+    "p_near": 0.17998337935979447,
+    "p_above": 0.5466458688500953,
+    "forecast_words": "Close to even odds of below, near and above normal",
+    "within_record": false,
+    "trend_part_2027": 0.09754350875209816,
+    "roni_upper_within_record": false,
+    "source": "ERA5",
+    "range80": [
+     0.0,
+     5.750195892258853
+    ],
+    "lean": null,
+    "rain_flag": false
+   },
+   "rel_humidity": {
+    "normal_1991_2020": 56.87934388445319,
+    "trend_per_decade": 1.359025246256206,
+    "trend_p": 2.747810575740086e-07,
+    "trend_total_since_1951": 10.192689346921545,
+    "enso_effect_per_degC": 0.9550926619535725,
+    "enso_p": 0.0921243399101183,
+    "confidence": "Suggestive",
+    "survives_fdr": false,
+    "fraction_explained": 0.0388976888944301,
+    "intrinsic_sd": 4.449608441204415,
+    "effect_this_season": 2.4163844347425383,
+    "effect_ratio": 0.5430555220019482,
+    "size": "Substantial",
+    "size_typical_el_nino": "Noticeable",
+    "once_every_n_years_without_el_nino": 3,
+    "expected_anomaly_2027": 5.817040577327731,
+    "forecast_mean": 62.69638446178092,
+    "forecast_sd": 4.825435204192488,
+    "p_below": 0.051447019357759964,
+    "p_near": 0.10895984295799077,
+    "p_above": 0.8395931376842493,
+    "forecast_words": "Likely (84%): a more humid season than normal",
+    "within_record": false,
+    "trend_part_2027": 3.4006561425851913,
+    "roni_upper_within_record": false,
+    "percentiles": {
+     "p05": {
+      "trend_per_decade": 2.07778724274867,
+      "trend_p": 8.312526147262895e-16,
+      "enso_effect_per_degC": 1.7710001876265904,
+      "enso_p": 0.0131258428096045,
+      "confidence": "Clear",
+      "shift_this_season": 4.480630474695273,
+      "lines_cross": false
+     },
+     "p50": {
+      "trend_per_decade": 1.3857038033434024,
+      "trend_p": 3.466345023240903e-07,
+      "enso_effect_per_degC": 0.9340844521112388,
+      "enso_p": 0.0474482824839631,
+      "confidence": "Clear",
+      "shift_this_season": 2.363233663841434,
+      "lines_cross": false
+     },
+     "p95": {
+      "trend_per_decade": 0.6105656999712773,
+      "trend_p": 0.1074763429884327,
+      "enso_effect_per_degC": 0.6741827596206494,
+      "enso_p": 0.4923332196057467,
+      "confidence": "No identifiable effect",
+      "shift_this_season": 1.705682381840243,
+      "lines_cross": false
+     },
+     "tails": {
+      "enso_difference": -1.096817428005941,
+      "enso_difference_p": 0.3016423425155838,
+      "trend_difference": -1.4672215427773927,
+      "trend_difference_p": 0.0001323286448373
+     }
+    },
+    "source": "ERA5",
+    "range80": [
+     56.51210670408783,
+     68.88066221947402
+    ],
+    "lean": "above"
+   }
+  }
+ },
+ {
+  "city": "Pune",
+  "region": "South & West Asia",
+  "season": "MAM",
+  "season_name": "Mar–May 2027",
+  "son_2026_roni": 2.53,
+  "son_2026_roni_estimated": true,
+  "variables": {
+   "temperature": {
+    "normal_1991_2020": 26.62077953457128,
+    "trend_per_decade": 0.1529929186595081,
+    "trend_p": 6.127777865832308e-05,
+    "trend_total_since_1951": 1.1474468899463106,
+    "enso_effect_per_degC": 0.087492589867022,
+    "enso_p": 0.3005363222599316,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 0.0148781030853805,
+    "intrinsic_sd": 0.6672611694656234,
+    "effect_this_season": 0.22135625236356565,
+    "effect_ratio": 0.3317385493012263,
+    "size": "Noticeable",
+    "size_typical_el_nino": "Negligible",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": 0.604998022674895,
+    "forecast_mean": 27.225777557246175,
+    "forecast_sd": 0.7230644557706813,
+    "p_below": 0.12951450323166103,
+    "p_near": 0.14505032866709955,
+    "p_above": 0.7254351681012394,
+    "forecast_words": "Likely (73%): a warmer-than-normal season",
+    "within_record": false,
+    "trend_part_2027": 0.3836417703113284,
+    "roni_upper_within_record": false,
+    "years_of_warming_equivalent": 14.468398557465456,
+    "percentiles": {
+     "p05": {
+      "trend_per_decade": 0.1542087470731211,
+      "trend_p": 0.1076634235054138,
+      "enso_effect_per_degC": -0.2070393199246832,
+      "enso_p": 0.246415164900532,
+      "confidence": "No identifiable effect",
+      "shift_this_season": -0.5238094794094484,
+      "lines_cross": false
+     },
+     "p50": {
+      "trend_per_decade": 0.1585665106984467,
+      "trend_p": 0.0012818266659861,
+      "enso_effect_per_degC": 0.1469197971652767,
+      "enso_p": 0.0315089306401749,
+      "confidence": "Clear",
+      "shift_this_season": 0.37170708682815,
+      "lines_cross": false
+     },
+     "p95": {
+      "trend_per_decade": 0.0751226509343034,
+      "trend_p": 0.0752590116530117,
+      "enso_effect_per_degC": 0.1649734248826922,
+      "enso_p": 0.0163582367462865,
+      "confidence": "Clear",
+      "shift_this_season": 0.41738276495321125,
+      "lines_cross": false
+     },
+     "tails": {
+      "enso_difference": 0.3720127448073754,
+      "enso_difference_p": 0.0328608826797365,
+      "trend_difference": -0.0790860961388177,
+      "trend_difference_p": 0.3532848255965342
+     }
+    },
+    "source": "ERA5",
+    "range80": [
+     26.29909815073047,
+     28.152456963761882
+    ],
+    "lean": "above"
+   },
+   "precipitation": {
+    "normal_1991_2020": 39.85577425805267,
+    "trend_per_decade": -1.4444751584967797,
+    "trend_p": 0.6148775826549466,
+    "trend_total_since_1951": -10.833563688725848,
+    "enso_effect_per_degC": -11.830123761655402,
+    "enso_p": 0.0805955925677556,
+    "confidence": "Suggestive",
+    "survives_fdr": false,
+    "fraction_explained": 0.0417964965768281,
+    "intrinsic_sd": 53.08864008259529,
+    "effect_this_season": -29.930213116988167,
+    "effect_ratio": 0.5637781090346776,
+    "size": "Substantial",
+    "size_typical_el_nino": "Noticeable",
+    "once_every_n_years_without_el_nino": 3,
+    "expected_anomaly_2027": -20.75579189521478,
+    "forecast_mean": 19.09998236283789,
+    "forecast_sd": 57.57814127466695,
+    "p_below": 0.5536684220500361,
+    "p_near": 0.14969721143532533,
+    "p_above": 0.2966343665146386,
+    "forecast_words": "More likely than not (55%): a drier-than-normal season",
+    "within_record": false,
+    "trend_part_2027": 9.174421221773386,
+    "roni_upper_within_record": false,
+    "trend_pct_of_normal_per_decade": -3.6242556703184117,
+    "dry_season": false,
+    "percentiles": {
+     "p05": {
+      "trend_per_decade": -0.0044464261453697,
+      "trend_p": 0.354250198726436,
+      "enso_effect_per_degC": -0.0011858894871308,
+      "enso_p": 0.924704767461232,
+      "confidence": "No identifiable effect",
+      "shift_this_season": -0.003000300402440924,
+      "lines_cross": false
+     },
+     "p50": {
+      "trend_per_decade": -0.0530646077208689,
+      "trend_p": 0.1084021755781411,
+      "enso_effect_per_degC": -0.0834296962806004,
+      "enso_p": 0.1588604975654696,
+      "confidence": "No identifiable effect",
+      "shift_this_season": -0.211077131589919,
+      "lines_cross": false
+     },
+     "p95": {
+      "trend_per_decade": 0.3293382957573452,
+      "trend_p": 0.7271737198558136,
+      "enso_effect_per_degC": -3.1969187100902112,
+      "enso_p": 0.0596853533729556,
+      "confidence": "Suggestive",
+      "shift_this_season": -8.088204336528234,
+      "lines_cross": false
+     },
+     "tails": {
+      "enso_difference": -3.1957328206030806,
+      "enso_difference_p": 0.0596612748568834,
+      "trend_difference": 0.3337847219027149,
+      "trend_difference_p": 0.7233549271048157
+     }
+    },
+    "source": "ERA5",
+    "range80": [
+     0.0,
+     92.89212822045106
+    ],
+    "lean": "below",
+    "rain_flag": false
+   },
+   "wet_day_share": {
+    "normal_1991_2020": 12.2463768115942,
+    "trend_per_decade": -0.7594786710724226,
+    "trend_p": 0.0466198988895562,
+    "trend_total_since_1951": -5.69609003304317,
+    "enso_effect_per_degC": -1.3034935781804595,
+    "enso_p": 0.1411285811975775,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 0.0298329260572726,
+    "intrinsic_sd": 6.966868466155975,
+    "effect_this_season": -3.2978387527965625,
+    "effect_ratio": 0.4733602720959897,
+    "size": "Noticeable",
+    "size_typical_el_nino": "Noticeable",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": -4.5803062416045135,
+    "forecast_mean": 7.666070569989686,
+    "forecast_sd": 7.553088136848952,
+    "p_below": 0.6103462359741298,
+    "p_near": 0.19361535443425498,
+    "p_above": 0.19603840959161517,
+    "forecast_words": "More likely than not (61%): fewer rainy days than normal",
+    "within_record": false,
+    "trend_part_2027": -1.282467488807951,
+    "roni_upper_within_record": false,
+    "source": "ERA5",
+    "range80": [
+     0.0,
+     17.346108326175305
+    ],
+    "lean": "below",
+    "rain_flag": false
+   },
+   "rel_humidity": {
+    "normal_1991_2020": 56.80505610007487,
+    "trend_per_decade": 0.4396506921635363,
+    "trend_p": 0.0267120986074653,
+    "trend_total_since_1951": 3.297380191226522,
+    "enso_effect_per_degC": 0.0112313075576662,
+    "enso_p": 0.9803266384215388,
+    "confidence": "No identifiable effect",
+    "survives_fdr": false,
+    "fraction_explained": 8.504456077695899e-06,
+    "intrinsic_sd": 3.609595841492994,
+    "effect_this_season": 0.028415208120895485,
+    "effect_ratio": 0.00787213011336539,
+    "size": "Negligible",
+    "size_typical_el_nino": "Negligible",
+    "once_every_n_years_without_el_nino": null,
+    "expected_anomaly_2027": 0.9521521004563382,
+    "forecast_mean": 57.75720820053121,
+    "forecast_sd": 3.9096785180621616,
+    "p_below": 0.2741351965055281,
+    "p_near": 0.19832670143639108,
+    "p_above": 0.5275381020580808,
+    "forecast_words": "Close to even odds of below, near and above normal",
+    "within_record": false,
+    "trend_part_2027": 0.923736892335441,
+    "roni_upper_within_record": false,
+    "percentiles": {
+     "p05": {
+      "trend_per_decade": 1.39590662761194,
+      "trend_p": 3.5106363907634384e-06,
+      "enso_effect_per_degC": 0.7535511107258464,
+      "enso_p": 0.2059207012128255,
+      "confidence": "No identifiable effect",
+      "shift_this_season": 1.906484310136391,
+      "lines_cross": false
+     },
+     "p50": {
+      "trend_per_decade": 0.3521978247780982,
+      "trend_p": 0.2908809704877898,
+      "enso_effect_per_degC": -0.027708172480452,
+      "enso_p": 0.95036714914416,
+      "confidence": "No identifiable effect",
+      "shift_this_season": -0.07010167637554356,
+      "lines_cross": false
+     },
+     "p95": {
+      "trend_per_decade": -0.2882503355039085,
+      "trend_p": 0.3999833386524772,
+      "enso_effect_per_degC": -1.733762429998858,
+      "enso_p": 0.0115802504416747,
+      "confidence": "Clear",
+      "shift_this_season": -4.386418947897111,
+      "lines_cross": false
+     },
+     "tails": {
+      "enso_difference": -2.4873135407247045,
+      "enso_difference_p": 0.0047633620712926,
+      "trend_difference": -1.6841569631158484,
+      "trend_difference_p": 0.0002612388413604
+     }
+    },
+    "source": "ERA5",
+    "range80": [
+     52.74656421178274,
+     62.76785218927968
+    ],
+    "lean": null,
+    "level_mismatch": {
+     "station_name": "Pune",
+     "station_mean": 41.77390310874245,
+     "era5_mean": 56.60338058112033,
+     "seasons": 56
+    }
    }
   }
  }

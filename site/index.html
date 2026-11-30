@@ -180,6 +180,8 @@ i.none { background: var(--muted); border-color: var(--muted); opacity: .4; widt
 .stn .tag.disagree { border-color: var(--warm); color: var(--warm); }
 .stn .muted { color: var(--muted); }
 .chip .muted { color: var(--muted); }
+.byline { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.byline b { color: var(--ink); font-weight: 600; }
 .lvl-note { margin: 0 16px 10px; padding: 6px 10px; max-width: 90ch; border-left: 3px solid var(--station); font: 400 13.5px/1.45 var(--f-display); color: var(--ink); background: color-mix(in srgb, var(--station) 7%, transparent); }
 .stn-line { fill: none; stroke: var(--station); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .stn-pt { fill: var(--station); }
@@ -262,6 +264,7 @@ footer .wrap { padding-block: 20px 28px; font: 400 13px/1.5 var(--f-display); co
 <div class="banner" id="banner" hidden><div class="wrap" id="banner-text"></div></div>
 <main id="app"><div class="wrap loading">Loading…</div></main>
 <footer><div class="wrap">
+  <span>By Klara Kuemmerle and Peter Huybers, Harvard University.</span>
   <span>Weather: ERA5 reanalysis (Copernicus Climate Change Service). Weather stations: NOAA GHCN-Daily and Global Surface Summary of the Day (GSOD). El Niño index: NOAA CPC Relative Oceanic Niño Index (RONI).</span>
   <span id="foot-run"></span>
 </div></footer>
@@ -402,6 +405,7 @@ function renderCover() {
     </div>
     <div>
       <p>For each city included in C40 we measure how temperature, rainfall and humidity have responded to El Niño since 1951 for both the boreal winter and spring seasons. We look at these seasons as a whole and at their coldest and hottest days, as well as their driest and wettest. We also take into account long-term trends. Select a city on the map to see its record and 2027 outlook.</p>
+      <p class="byline" style="margin-top:16px;font:400 14px/1.5 var(--f-display);color:var(--muted)">By <b>Klara Kuemmerle</b>, PhD Candidate, Earth and Planetary Sciences, Harvard University, and <b>Peter Huybers</b>, Professor of Earth and Planetary Sciences, Harvard University.</p>
     </div>
     <div class="facts">
       <div><span class="k">El Niño index (RONI), Sep–Nov 2026${m.son_2026_estimated ? ", estimated" : ""}</span><span class="v">+${x.toFixed(2)} °C</span></div>
@@ -641,7 +645,7 @@ function varPanel(v, x) {
     <div class="chips">
       <div class="chip"><div class="label">Long-term trend</div><div class="v">${sgn(x.trend_per_decade, v.tdp)}</div><div class="s">${v.trendUnit}${trendTxt}</div></div>
       <div class="chip"><div class="label">El Niño effect</div><div class="v">${sgn(x.enso_effect_per_degC, v.tdp)}</div><div class="s">${unitEff} per +1 °C of Sep–Nov RONI</div></div>
-      <div class="chip"><div class="label">Confidence</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.confidence)}${x.survives_fdr ? '<span class="badge" title="Survives the false-discovery-rate correction across all ${S.meta.n_tests || 768} tests">FDR</span>' : ""}</div><div class="s">p ${pval(x.enso_p)}; explains ${pct(x.fraction_explained)} of year-to-year swings${x.softened ? "; lowered because local records don't confirm it (see Data &amp; Methods)" : ""}</div></div>
+      <div class="chip"><div class="label">Confidence</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.confidence)}${x.survives_fdr ? '<span class="badge" title="Survives the false-discovery-rate correction across all ${S.meta.n_tests || 776} tests">FDR</span>' : ""}</div><div class="s">p ${pval(x.enso_p)}; explains ${pct(x.fraction_explained)} of year-to-year swings${x.softened ? "; lowered because local records don't confirm it (see Data &amp; Methods)" : ""}</div></div>
       ${CONF_TIER[x.confidence]
         ? `<div class="chip"><div class="label">Size this season</div><div class="v" style="font-family:var(--f-display);font-weight:600">${esc(x.size)}</div><div class="s">${sgn(x.effect_this_season, v.dp)} ${unitEff}, ${fmt(x.effect_ratio, 1)}× a normal swing${x.shrink_factor != null ? ` (${Math.round(x.shrink_factor * 100)}% of the fitted effect after shrinkage)` : ""}${once ? `; without El Niño about once every ${once} years` : ""}</div></div>`
         : `<div class="chip"><div class="label">Size this season</div><div class="v muted">–</div><div class="s">Shown only for Clear or Strong El Niño links</div></div>`}
@@ -874,7 +878,7 @@ function renderMethods() {
   const nTests = m.n_tests || 768;
   const size = m.size.map((r, i, a) => `<tr><td>${r[1]}</td><td class="mono">${i === a.length - 1 ? "≥ " + r[0] : r[0] + " – " + a[i + 1][0]}</td></tr>`).join("");
   app.innerHTML = `<div class="wrap doc">
-  <nav aria-label="On this page"><a href="#methods" data-to="m-data">Data</a><a href="#methods" data-to="m-model">The model</a><a href="#methods" data-to="m-stn">Weather stations</a><a href="#methods" data-to="m-pct">Extremes</a><a href="#methods" data-to="m-labels">Labels</a><a href="#methods" data-to="m-fc">Outlook</a><a href="#methods" data-to="m-limits">Limits &amp; caveats</a><a href="#methods" data-to="m-files">Data files</a></nav>
+  <nav aria-label="On this page"><a href="#methods" data-to="m-data">Data</a><a href="#methods" data-to="m-model">The model</a><a href="#methods" data-to="m-stn">Weather stations</a><a href="#methods" data-to="m-pct">Extremes</a><a href="#methods" data-to="m-labels">Labels</a><a href="#methods" data-to="m-fc">Outlook</a><a href="#methods" data-to="m-limits">Limits and Caveats</a><a href="#methods" data-to="m-files">Data files</a></nav>
   <article>
     <h1>Data &amp; Methods</h1>
     <p>Each number in this analysis comes from one regression per city, season and variable, fitted to ${m.fit_years[1] - m.fit_years[0] + 1} seasons (${m.fit_years[0]}–${m.fit_years[1]}). The same model gives the long-term trend, El Niño's effect, how confident we are in it, how large it is, and the ${m.forecast_year} outlook.</p>
@@ -892,7 +896,7 @@ function renderMethods() {
       <li><b>El Niño effect</b> is <code>b</code>, the change per +1 °C of fall RONI.</li>
       <li><b>Fraction explained</b> is the share of year-to-year variance, after the trend, that El Niño accounts for (partial R²).</li>
       <li><b>Intrinsic variability</b> is the standard deviation of what remains: a normal year-to-year swing.</li>
-      <li><b>FDR.</b> We test ${nTests} El Niño effects (96 cities × 2 seasons × 4 variables), so a few would pass p &lt; 0.05 by chance. Effects marked FDR survive the Benjamini–Hochberg false-discovery-rate correction at 5%. In practice that bar sits near p = 0.01.</li>
+      <li><b>FDR.</b> We test ${nTests} El Niño effects (${nTests / 8} cities × 2 seasons × 4 variables), so a few would pass p &lt; 0.05 by chance. Effects marked FDR survive the Benjamini–Hochberg false-discovery-rate correction at 5%. In practice that bar sits near p = 0.01.</li>
     </ul>
 
     <h2 id="m-stn">Weather stations</h2>
@@ -915,25 +919,25 @@ function renderMethods() {
 <pre>expected = a + c · (${m.forecast_year} − t̄) + ${m.shrink ? "b̃" : "b"} · RONI(Sep–Nov ${m.forecast_year - 1})
 spread   = √( residual² + parameter uncertainty + ${m.shrink ? "b̃" : "b"}² · RONI uncertainty² )${m.shrink ? `
 b̃        = b · τ² / (τ² + se²)` : ""}</pre>
-    ${m.shrink ? `<p>b̃ is the fitted El Niño effect shrunk toward zero by an empirical-Bayes factor. τ² is the spread of true effects across the 96 cities for that season and variable, estimated as the variance of the fitted effects minus their mean squared standard error; se is the city's own standard error. A Strong effect keeps nearly all of its value. An effect indistinguishable from zero keeps a sixth or less, so it no longer tilts the outlook. The size label, the return period and the city descriptions use b̃; the confidence label and the El Niño effect chip report the unshrunk fit.</p>` : ""}
+    ${m.shrink ? `<p>b̃ is the fitted El Niño effect shrunk toward zero by an empirical-Bayes factor. τ² is the spread of true effects across the ${(m.n_tests || 768) / 8} cities for that season and variable, estimated as the variance of the fitted effects minus their mean squared standard error; se is the city's own standard error. A Strong effect keeps nearly all of its value. An effect indistinguishable from zero keeps a sixth or less, so it no longer tilts the outlook. The size label, the return period and the city descriptions use b̃; the confidence label and the El Niño effect chip report the unshrunk fit.</p>` : ""}
     <p>The chances of below-, near- and above-normal are the shares of a normal distribution with that center and spread that fall below, between and above the 1991–2020 thirds. The outlook includes the trend, so warming cities lean warm even without El Niño. Chances above 95% are written as "very likely (>95%)", because a bell curve overstates certainty far into its tails.</p>
     <p><b>Wording.</b> One rule describes every outlook, in the bars and in the text: a side is named only when its chance is at least 55% and the expected change points the same way. From 55% it is "more likely than not", from 66% "likely", above 95% "very likely". Anything else is "close to even odds". The expected change can point against the largest third when the 1991–2020 seasons are lopsided, as rainfall often is.</p>
     <p><b>Physical limits.</b> A bell curve can run past zero or 100%, so expected rainfall is floored at 0 mm, rainy days are kept within 0–100% and humidity at most 100%, in the expected value and its likely range. The chances are unaffected.</p>
     ${m.dry_season_mm ? `<p><b>Dry seasons.</b> Where a season's normal rainfall is under ${m.dry_season_mm} mm, its rainfall and rainy-day outlooks are not ranked into thirds: a single shower moves a season from the lowest third to the highest, so the odds would mean little. The page gives the normal amount and the direction of any El Niño effect instead.</p>` : ""}
     <p>${m.son_2026_roni_source ? esc(m.son_2026_roni_source) : m.son_2026_estimated ? `Sep–Nov ${m.forecast_year - 1} RONI is not yet observed. The outlook uses an estimate of +${m.son_2026_roni.toFixed(1)} ± ${m.son_2026_roni_sd} °C and will be updated when CPC publishes the value in early December.` : `Sep–Nov ${m.forecast_year - 1} RONI: +${m.son_2026_roni.toFixed(2)} °C.`}${m.roni_record_max ? ` The largest Sep–Nov RONI in the fit is +${m.roni_record_max.toFixed(2)} °C (1997); a season above it puts the outlook beyond the fitted range, where the straight-line assumption is untested.` : ""}</p>
 
-    <h2 id="m-limits">Limits</h2>
+    <h2 id="m-limits">Limits and Caveats</h2>
     <ul>
-      <li>One grid point stands for each city, which smooths coastal and urban effects. ERA5 rainfall is model-generated.</li>
+      <li><b>One grid point per city.</b> One grid point stands for each city, which smooths coastal and urban effects. ERA5 rainfall is model-generated.</li>
       <li><b>ERA5 rainfall amounts.</b> Where rainfall stays ERA5, the grid point's normal amount can differ from what the city itself records, most often in mountains, deserts and along coasts. The direction of an El Niño effect is more dependable there than its exact size in millimeters.${m.rain_flagged && m.rain_flagged.length ? ` The largest differences (the nearest station's average more than 1.5 times above or below ERA5's, or no usable station where ERA5 looks implausible) are in ${m.rain_flagged.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : ""}</li>
       <li><b>Rainy days.</b> ERA5 turns light drizzle into rain on many days. At the stations, ERA5's share of days with at least 1 mm is typically about 1.4 times the station's, and in very wet or misty places it shows rain on nearly every day (Quito, Medellín, Jakarta, Singapore). Where rainy days stay ERA5, read them as a direction, not a count.</li>
       <li><b>Strong El Niños.</b> The straight-line model can miss signals that appear mainly after strong events, and this year's index is beyond the record. Averaging the 9 strong El Niños since 1957 finds 47 such signals, mostly in Europe and North America.</li>
 ${(m.excluded || []).map(e => `      <li><b>Season removed.</b> ${esc(e.city)}, ${e.season === "DJF" ? `Dec ${e.year - 1}–Feb ${e.year}` : `Mar–May ${e.year}`} (${e.variables.map(k => ({ precipitation: "rainfall", wet_day_share: "rainy days", temperature: "temperature", rel_humidity: "humidity" })[k]).join(" and ")}): ${esc(e.reason)}</li>`).join("\n")}
       <li><b>Results the checks do not support.</b> Mexico City's wetter Dec–Feb after El Niño appears in ERA5 but not at the nearest station, and only 5 of the 9 strong events were wetter; its outlook leaves the El Niño part out and the link is labeled Suggestive.</li>
-      <li>Long-term trends that looked unusual were checked against the nearest weather station. Where the station did not confirm them (humidity in Ahmedabad and Dhaka, winter rain in Vancouver), the city descriptions do not quote the ERA5 trend; where no usable station record exists (dry-season rain in Freetown, Lagos and Accra; autumn temperature in Santiago), the descriptions say so. The charts still show ERA5.</li>
-      <li>El Niño's effect is assumed to be a straight line in RONI, and warming a straight line in time, over ${m.fit_years[0]}–${m.fit_years[1]}.</li>
-      <li>El Niño is the only climate driver in the model; the Indian Ocean Dipole and Atlantic patterns are not included.</li>
-      <li>This measures the weather hazard only, not vulnerability (population, housing, health).</li>
+      <li><b>Trends checked against stations.</b> Long-term trends that looked unusual were checked against the nearest weather station. Where the station did not confirm them (humidity in Ahmedabad and Dhaka, winter rain in Vancouver), the city descriptions do not quote the ERA5 trend; where no usable station record exists (dry-season rain in Freetown, Lagos and Accra; autumn temperature in Santiago), the descriptions say so. The charts still show ERA5.</li>
+      <li><b>Straight-line assumptions.</b> El Niño's effect is assumed to be a straight line in RONI, and warming a straight line in time, over ${m.fit_years[0]}–${m.fit_years[1]}.</li>
+      <li><b>One climate driver.</b> El Niño is the only climate driver in the model; the Indian Ocean Dipole and Atlantic patterns are not included.</li>
+      <li><b>Hazard, not risk.</b> This measures the weather hazard only, not vulnerability (population, housing, health).</li>
     </ul>
 
     <h2 id="m-files">Data files</h2>

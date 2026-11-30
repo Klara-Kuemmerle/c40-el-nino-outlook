@@ -10,7 +10,7 @@ is, so the workbook (07) keeps showing the pure ERA5 analysis.
    can carry a forecast (STATION_RULES): the station's own fit of the same model gives the normal,
    trend, El Niño effect, odds and expected amount. Everywhere else they stay ERA5. Such cells get
    "source": "station" plus the station's name and years. A station label tops out at Clear: the FDR
-   correction behind "Strong" was run over the 768 ERA5 tests, not over station fits.
+   correction behind "Strong" was run over the ERA5 tests (776 with Pune), not over station fits.
 2. Clipping. The outlook is a bell curve, which can run past physical limits: expected rain is
    floored at 0 mm, rainy days kept within 0-100%, humidity at most 100%. The chances are unchanged
    (all the mass past a limit already sits in the outer third).

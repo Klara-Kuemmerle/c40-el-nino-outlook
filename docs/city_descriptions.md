@@ -2305,3 +2305,27 @@ Mar–May 2027 in Fortaleza is very likely to be warmer than normal, about 1 °
 **Rainfall and rainy days.** Fortaleza normally gets about 605 mm of rain in Mar–May, with rain on about 85% of days. Rainfall shows no clear long-term change since 1951. El Niño years have tended to be slightly drier, but the link is weak in the record. The chances of a drier-than-normal season, a near-normal season or a wetter-than-normal season are close to even.
 
 **Humidity.** Relative humidity shows no clear long-term change since 1951 and no reliable link to El Niño. There is about a 60% chance of a less humid season than normal, but that rests on an El Niño link too weak to rely on.
+
+---
+
+## Pune — DJF
+
+Dec 2026–Feb 2027 in Pune is likely to be more humid (about an 85% chance of above-normal humidity). The El Niño expected for Sep–Nov 2026 would be the strongest in 75 years of records, so these estimates go beyond what has been observed and will be updated in early December.
+
+**Temperature.** Dec–Feb in Pune has warmed by about 0.7 °C since 1951, about 0.1 °C per decade. Compared with the 1991–2020 average, Dec 2026–Feb 2027 is expected to be about 0.55 °C warmer (80% range: −0.4 to +1.5 °C). El Niño has shown no reliable effect on Dec–Feb temperature here. There is about a 60% chance of a warmer-than-normal season.
+
+**Rainfall and rainy days.** Very little rain falls in Dec–Feb in Pune, about 8 mm in a normal season, too little for the El Niño effect or the odds to mean much.
+
+**Humidity.** Relative humidity has risen by about 10 points since 1951, about 1.5 points per decade. El Niño years have tended to be slightly more humid, but the link is weak in the record. There is about an 85% chance of a more humid season than normal.
+
+---
+
+## Pune — MAM
+
+Mar–May 2027 in Pune is likely to be warmer than normal, about 0.6 °C above the 1991–2020 average (80% range: −0.3 to +1.5 °C). The El Niño expected for Sep–Nov 2026 would be the strongest in 75 years of records, so these estimates go beyond what has been observed and will be updated in early December.
+
+**Temperature.** Mar–May in Pune has warmed by about 1.1 °C since 1951, about 0.15 °C per decade. Compared with the 1991–2020 average, Mar–May 2027 is expected to be about 0.6 °C warmer (80% range: −0.3 to +1.5 °C). El Niño has shown no reliable effect on Mar–May temperature here. There is about a 75% chance of a warmer-than-normal season.
+
+**Rainfall and rainy days.** Pune normally gets about 40 mm of rain in Mar–May, with rain on about 10% of days. Rainfall shows no clear long-term change since 1951. El Niño years have tended to be slightly drier, but the link is weak in the record. There is about a 55% chance of a drier-than-normal season, but that rests on an El Niño link too weak to rely on.
+
+**Humidity.** Relative humidity has risen by about 3.5 points since 1951, about 0.4 points per decade. Humidity shows no reliable link to El Niño. The chances of a less humid season than normal, a near-normal season or a more humid season than normal are close to even.

@@ -53,13 +53,13 @@
   ]
  ],
  "dry_season_mm": 25.0,
- "n_tests": 768,
+ "n_tests": 776,
  "roni_record_max": 2.22,
  "rules": "new",
  "quantile_bootstrap_reps": 100,
- "quantile_capped_share": 0.011169900058788948,
+ "quantile_capped_share": 0.011176117611761176,
  "paragraph_source": "docs/city_paragraphs.md",
- "exported": "2026-11-20",
+ "exported": "2026-11-29",
  "rain_flagged": [
   "Abidjan",
   "Addis Ababa",
