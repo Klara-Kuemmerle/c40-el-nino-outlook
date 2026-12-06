@@ -27,7 +27,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 REL_TOL, ABS_TOL = 1e-9, 1e-9
-EXPECTED_ROWS = {"Linear": 768, "Quantiles": 1701, "Tails": 567, "Summary": 192}
+EXPECTED_ROWS = {"Linear": 776, "Quantiles": 1716, "Tails": 572, "Summary": 194}  # 97 cities
 
 # Linear tab: facts key -> column header (the builder's header text).
 LINEAR_FIELDS = {

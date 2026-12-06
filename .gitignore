@@ -3,8 +3,11 @@ __pycache__/
 .ipynb_checkpoints/
 *.ipynb
 .cdsapirc
-data/raw/
+.venv/
+data/raw/*
+!data/raw/cpc_enso_discussion_*.json
 data/stations/
+figures/
 *.nc
 *.grib
 *.parquet
